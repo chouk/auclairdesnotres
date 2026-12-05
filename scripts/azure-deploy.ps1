@@ -2,7 +2,11 @@
 #   Azure Container Registry (image built in the cloud, no local Docker needed)
 #   Azure Database for PostgreSQL Flexible Server (Burstable B1ms, PostgreSQL 16)
 #   Azure Files: two shares mounted on /app/wwwroot/uploads and /app/App_Data
-#   Azure Container Apps: one replica (1 vCPU, 2 GiB), HTTPS on the *.azurecontainerapps.io address
+#   Azure Container Apps: at most one replica, HTTPS on the *.azurecontainerapps.io address
+#
+# Defaults = lowest cost: 0.5 vCPU / 1 GiB and scale to zero (no replica when nobody visits:
+# the first visit after ~5 min of silence waits a few seconds while the site starts).
+# To scale up later:  -Cpu 1.0 -Memory 2Gi  (faster photo uploads)  and/or  -MinReplicas 1  (no cold start)
 #
 # Prerequisites: Azure CLI ("az"), then "az login" once.
 # Usage (from src\):
@@ -15,18 +19,36 @@ param(
     [string]$Location = 'canadacentral',
     [string]$ResourceGroup = 'rg-chouk-studio',
     [string]$PgSku = 'Standard_B1ms',
-    [string]$Cpu = '1.0',
-    [string]$Memory = '2Gi',
+    [string]$Cpu = '0.5',
+    [string]$Memory = '1Gi',
+    [ValidateSet(0, 1)][int]$MinReplicas = 0,
     [switch]$SkipBuild
 )
 $ErrorActionPreference = 'Stop'
 $src = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $stateFile = Join-Path $PSScriptRoot '.azure-state.json'
 
+# Windows PowerShell 5.1 turns any stderr line of a native command (az warnings, build logs)
+# into a terminating error under $ErrorActionPreference = 'Stop'. Both helpers relax it for the
+# call and judge success by the exit code only.
 function Invoke-Az {
-    # Runs az and stops on failure (az does not throw in PowerShell by itself).
-    $out = & az @args
-    if ($LASTEXITCODE -ne 0) { throw "az $($args -join ' ') failed (exit $LASTEXITCODE)" }
+    # Runs az; stderr is shown, failure = non-zero exit code.
+    $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    try {
+        $out = & az @args 2>&1 | ForEach-Object {
+            if ($_ -is [System.Management.Automation.ErrorRecord]) { Write-Host $_.ToString() -ForegroundColor DarkGray } else { $_ }
+        }
+        $code = $LASTEXITCODE
+    } finally { $ErrorActionPreference = $old }
+    if ($code -ne 0) { throw "az $($args -join ' ') failed (exit $code)" }
+    return $out
+}
+function Invoke-Quiet {
+    # Runs a command whose failure is an answer ("does it exist?"): stderr dropped, never throws.
+    $exe = $args[0]; $rest = @($args | Select-Object -Skip 1)
+    $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    try { $out = & $exe @rest 2>$null; if ($LASTEXITCODE -ne 0) { $out = $null } }
+    finally { $ErrorActionPreference = $old }
     return $out
 }
 function Write-Step($text) { Write-Host "`n==> $text" -ForegroundColor Cyan }
@@ -71,14 +93,14 @@ Invoke-Az group create -n $ResourceGroup -l $Location -o none
 
 # ---------------------------------------------------------------- registry + image
 Write-Step "Container registry $($state.Registry)"
-$acrExists = (& az acr show -n $state.Registry -g $ResourceGroup --query id -o tsv 2>$null)
+$acrExists = (Invoke-Quiet az acr show -n $state.Registry -g $ResourceGroup --query id -o tsv)
 if (-not $acrExists) { Invoke-Az acr create -n $state.Registry -g $ResourceGroup -l $Location --sku Basic -o none }
 $acrServer = Invoke-Az acr show -n $state.Registry --query loginServer -o tsv
 $acrId = Invoke-Az acr show -n $state.Registry --query id -o tsv
 
-$tag = (& git -C $src rev-parse --short HEAD 2>$null)
+$tag = (Invoke-Quiet git -C $src rev-parse --short HEAD)
 if (-not $tag) { $tag = Get-Date -Format 'yyyyMMddHHmm' }
-if (& git -C $src status --porcelain 2>$null) { $tag = "$tag-dirty-$(Get-Date -Format 'HHmmss')" }
+if (Invoke-Quiet git -C $src status --porcelain) { $tag = "$tag-dirty-$(Get-Date -Format 'HHmmss')" }
 $image = "$acrServer/chouk-studio:$tag"
 
 if ($SkipBuild) {
@@ -93,11 +115,11 @@ if ($SkipBuild) {
 
 # ---------------------------------------------------------------- identity (pulls from the registry)
 Write-Step "Managed identity $($state.Identity)"
-$idExists = (& az identity show -n $state.Identity -g $ResourceGroup --query id -o tsv 2>$null)
+$idExists = (Invoke-Quiet az identity show -n $state.Identity -g $ResourceGroup --query id -o tsv)
 if (-not $idExists) { Invoke-Az identity create -n $state.Identity -g $ResourceGroup -l $Location -o none }
 $identityId = Invoke-Az identity show -n $state.Identity -g $ResourceGroup --query id -o tsv
 $principalId = Invoke-Az identity show -n $state.Identity -g $ResourceGroup --query principalId -o tsv
-$hasPull = (& az role assignment list --assignee $principalId --scope $acrId --role AcrPull --query '[0].id' -o tsv 2>$null)
+$hasPull = (Invoke-Quiet az role assignment list --assignee $principalId --scope $acrId --role AcrPull --query '[0].id' -o tsv)
 if (-not $hasPull) {
     Invoke-Az role assignment create --assignee-object-id $principalId --assignee-principal-type ServicePrincipal --role AcrPull --scope $acrId -o none
     Start-Sleep -Seconds 20   # role propagation
@@ -105,33 +127,33 @@ if (-not $hasPull) {
 
 # ---------------------------------------------------------------- PostgreSQL
 Write-Step "PostgreSQL $($state.Postgres) ($PgSku) - the first creation takes 5 to 10 minutes"
-$pgExists = (& az postgres flexible-server show -n $state.Postgres -g $ResourceGroup --query id -o tsv 2>$null)
+$pgExists = (Invoke-Quiet az postgres flexible-server show -n $state.Postgres -g $ResourceGroup --query id -o tsv)
 if (-not $pgExists) {
     Invoke-Az postgres flexible-server create -n $state.Postgres -g $ResourceGroup -l $Location `
         --tier Burstable --sku-name $PgSku --storage-size 32 --version 16 `
         --admin-user $state.PgUser --admin-password $state.PgPassword `
         --public-access 0.0.0.0 --backup-retention 7 --yes -o none
 }
-$dbExists = (& az postgres flexible-server db show -s $state.Postgres -g $ResourceGroup -d chouk --query id -o tsv 2>$null)
+$dbExists = (Invoke-Quiet az postgres flexible-server db show -s $state.Postgres -g $ResourceGroup -d chouk --query id -o tsv)
 if (-not $dbExists) { Invoke-Az postgres flexible-server db create -s $state.Postgres -g $ResourceGroup -d chouk -o none }
 $pgHost = Invoke-Az postgres flexible-server show -n $state.Postgres -g $ResourceGroup --query fullyQualifiedDomainName -o tsv
 $connection = "Host=$pgHost;Port=5432;Database=chouk;Username=$($state.PgUser);Password=$($state.PgPassword);SSL Mode=Require;GSS Encryption Mode=Disable"
 
 # ---------------------------------------------------------------- Azure Files
 Write-Step "Storage account $($state.Storage) (photos, private originals, keys)"
-$stExists = (& az storage account show -n $state.Storage -g $ResourceGroup --query id -o tsv 2>$null)
+$stExists = (Invoke-Quiet az storage account show -n $state.Storage -g $ResourceGroup --query id -o tsv)
 if (-not $stExists) {
     Invoke-Az storage account create -n $state.Storage -g $ResourceGroup -l $Location --sku Standard_LRS --kind StorageV2 --min-tls-version TLS1_2 --allow-blob-public-access false -o none
 }
 $stKey = Invoke-Az storage account keys list -n $state.Storage -g $ResourceGroup --query '[0].value' -o tsv
 foreach ($share in @(@{ n = 'uploads'; q = 100 }, @{ n = 'appdata'; q = 100 })) {
-    $shareExists = (& az storage share-rm show --storage-account $state.Storage -g $ResourceGroup -n $share.n --query id -o tsv 2>$null)
+    $shareExists = (Invoke-Quiet az storage share-rm show --storage-account $state.Storage -g $ResourceGroup -n $share.n --query id -o tsv)
     if (-not $shareExists) { Invoke-Az storage share-rm create --storage-account $state.Storage -g $ResourceGroup -n $share.n --quota $share.q -o none }
 }
 
 # ---------------------------------------------------------------- Container Apps environment
 Write-Step "Container Apps environment $($state.Environment)"
-$envExists = (& az containerapp env show -n $state.Environment -g $ResourceGroup --query id -o tsv 2>$null)
+$envExists = (Invoke-Quiet az containerapp env show -n $state.Environment -g $ResourceGroup --query id -o tsv)
 if (-not $envExists) { Invoke-Az containerapp env create -n $state.Environment -g $ResourceGroup -l $Location -o none }
 $envId = Invoke-Az containerapp env show -n $state.Environment -g $ResourceGroup --query id -o tsv
 $envDomain = Invoke-Az containerapp env show -n $state.Environment -g $ResourceGroup --query properties.defaultDomain -o tsv
@@ -211,7 +233,7 @@ properties:
             periodSeconds: 30
             failureThreshold: 3
     scale:
-      minReplicas: 1
+      minReplicas: $MinReplicas
       maxReplicas: 1
     volumes:
       - name: uploads
@@ -226,7 +248,7 @@ properties:
 $yamlFile = Join-Path $env:TEMP 'chouk-containerapp.yaml'
 [IO.File]::WriteAllText($yamlFile, $yaml, (New-Object Text.UTF8Encoding $false))
 try {
-    $appExists = (& az containerapp show -n $state.App -g $ResourceGroup --query id -o tsv 2>$null)
+    $appExists = (Invoke-Quiet az containerapp show -n $state.App -g $ResourceGroup --query id -o tsv)
     if ($appExists) { Invoke-Az containerapp update -n $state.App -g $ResourceGroup --yaml $yamlFile -o none }
     else { Invoke-Az containerapp create -n $state.App -g $ResourceGroup --yaml $yamlFile -o none }
 } finally {
