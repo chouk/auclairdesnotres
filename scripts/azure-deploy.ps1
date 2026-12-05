@@ -145,8 +145,8 @@ if (-not $pgExists) {
         --admin-user $state.PgUser --admin-password $state.PgPassword `
         --public-access 0.0.0.0 --backup-retention 7 --yes -o none
 }
-$dbExists = (Invoke-Quiet az postgres flexible-server db show -s $state.Postgres -g $ResourceGroup -d chouk --query id -o tsv)
-if (-not $dbExists) { Invoke-Az postgres flexible-server db create -s $state.Postgres -g $ResourceGroup -d chouk -o none }
+$dbExists = (Invoke-Quiet az postgres flexible-server db show -s $state.Postgres -g $ResourceGroup -n chouk --query id -o tsv)
+if (-not $dbExists) { Invoke-Az postgres flexible-server db create -s $state.Postgres -g $ResourceGroup -n chouk -o none }
 $pgHost = Invoke-Az postgres flexible-server show -n $state.Postgres -g $ResourceGroup --query fullyQualifiedDomainName -o tsv
 $connection = "Host=$pgHost;Port=5432;Database=chouk;Username=$($state.PgUser);Password=$($state.PgPassword);SSL Mode=Require;GSS Encryption Mode=Disable"
 
