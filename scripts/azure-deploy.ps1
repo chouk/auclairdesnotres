@@ -31,18 +31,20 @@ $stateFile = Join-Path $PSScriptRoot '.azure-state.json'
 # Windows PowerShell 5.1 turns any stderr line of a native command (az warnings, build logs)
 # into a terminating error under $ErrorActionPreference = 'Stop'. Both helpers relax it for the
 # call and judge success by the exit code only.
-function Invoke-Az {
-    # Runs az; stderr is shown, failure = non-zero exit code.
+function Invoke-Tool {
+    # Runs a native command (first argument); stderr is shown, failure = non-zero exit code.
+    $exe = $args[0]; $rest = @($args | Select-Object -Skip 1)
     $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
     try {
-        $out = & az @args 2>&1 | ForEach-Object {
+        $out = & $exe @rest 2>&1 | ForEach-Object {
             if ($_ -is [System.Management.Automation.ErrorRecord]) { Write-Host $_.ToString() -ForegroundColor DarkGray } else { $_ }
         }
         $code = $LASTEXITCODE
     } finally { $ErrorActionPreference = $old }
-    if ($code -ne 0) { throw "az $($args -join ' ') failed (exit $code)" }
+    if ($code -ne 0) { throw "$exe $($rest -join ' ') failed (exit $code)" }
     return $out
 }
+function Invoke-Az { Invoke-Tool az @args }
 function Invoke-Quiet {
     # Runs a command whose failure is an answer ("does it exist?"): stderr dropped, never throws.
     $exe = $args[0]; $rest = @($args | Select-Object -Skip 1)
@@ -98,19 +100,28 @@ if (-not $acrExists) { Invoke-Az acr create -n $state.Registry -g $ResourceGroup
 $acrServer = Invoke-Az acr show -n $state.Registry --query loginServer -o tsv
 $acrId = Invoke-Az acr show -n $state.Registry --query id -o tsv
 
-$tag = (Invoke-Quiet git -C $src rev-parse --short HEAD)
-if (-not $tag) { $tag = Get-Date -Format 'yyyyMMddHHmm' }
-if (Invoke-Quiet git -C $src status --porcelain) { $tag = "$tag-dirty-$(Get-Date -Format 'HHmmss')" }
+# The image is built from the last COMMIT (git archive), never from the working folder:
+# az acr build does not apply .dockerignore reliably, and local bin/obj break the build.
+$tag = Invoke-Tool git -C $src rev-parse --short HEAD
 $image = "$acrServer/chouk-studio:$tag"
 
 if ($SkipBuild) {
     $image = Invoke-Az containerapp show -n $state.App -g $ResourceGroup --query 'properties.template.containers[0].image' -o tsv
     Write-Host "Keeping image $image"
 } else {
-    Write-Step "Building image $image in Azure (3 to 6 minutes)"
-    Push-Location $src
+    if (Invoke-Quiet git -C $src status --porcelain) {
+        Write-Host 'Uncommitted changes are NOT deployed: commit them first to include them.' -ForegroundColor Yellow
+    }
+    Write-Step "Building image $image in Azure from commit $tag (3 to 6 minutes)"
+    $ctx = Join-Path $env:TEMP "chouk-build-$tag"
+    $zip = "$ctx.zip"
+    if (Test-Path $ctx) { Remove-Item -Recurse -Force $ctx }
+    Invoke-Tool git -C $src archive --format=zip -o $zip HEAD | Out-Null
+    Expand-Archive -Path $zip -DestinationPath $ctx -Force
+    Remove-Item $zip
+    Push-Location $ctx
     try { Invoke-Az acr build -r $state.Registry -t "chouk-studio:$tag" -f Dockerfile . | Out-Host }
-    finally { Pop-Location }
+    finally { Pop-Location; Remove-Item -Recurse -Force $ctx -ErrorAction SilentlyContinue }
 }
 
 # ---------------------------------------------------------------- identity (pulls from the registry)
