@@ -1,0 +1,13 @@
+<Project>
+  <!-- Shared settings for every project of the solution. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Lets the app and tests run on a newer runtime (e.g. .NET 11 on the Windows dev box) when 10 is absent. -->
+    <RollForward>Major</RollForward>
+    <WarningsAsErrors>FS0025;FS0049</WarningsAsErrors>
+    <SatelliteResourceLanguages>en;fr</SatelliteResourceLanguages>
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <Authors>Chouk Studio</Authors>
+  </PropertyGroup>
+</Project>

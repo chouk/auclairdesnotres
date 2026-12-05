@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Pure domain: types, business rules, ports (interfaces). No infrastructure dependency. -->
+  <PropertyGroup>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Types.fs" />
+    <Compile Include="Booking.fs" />
+    <Compile Include="Ports.fs" />
+    <Compile Include="Retention.fs" />
+    <Compile Include="Content.fs" />
+  </ItemGroup>
+
+</Project>

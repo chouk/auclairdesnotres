@@ -1,0 +1,38 @@
+{
+ "/admin/connexion": {
+  "status": 200,
+  "v": []
+ },
+ "/admin/demandes": {
+  "status": 200,
+  "v": []
+ },
+ "/admin/demandes/1": {
+  "status": 200,
+  "v": []
+ },
+ "/admin/histoires": {
+  "status": 200,
+  "v": []
+ },
+ "/admin/histoires/ajouter": {
+  "status": 200,
+  "v": []
+ },
+ "/admin/histoires/1/modifier": {
+  "status": 200,
+  "v": []
+ },
+ "/admin/tarifs": {
+  "status": 200,
+  "v": []
+ },
+ "/admin/temoignages": {
+  "status": 200,
+  "v": []
+ },
+ "/admin/images-du-site": {
+  "status": 200,
+  "v": []
+ }
+}

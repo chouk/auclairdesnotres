@@ -1,0 +1,62 @@
+/* Chouk Studio — design tokens (02-style.md, "Direction retenue" R.2 / R.4 / R.5 / R.7).
+   Single source of truth: components only use these variables. */
+:root {
+  /* R.2 Colours */
+  --c-pierre: #ECEBE7;
+  --c-creme: #FBF9F1;
+  --c-encre: #1C1A18;
+  --c-gris: #5E5B56;
+  --c-filet: #A9A69F;          /* decoration only, never text on light backgrounds */
+  --c-nuit: #2A2724;
+  --c-sapin: #2F3D33;          /* signature colour */
+  --c-sapin-fonce: #1F2A23;
+  --c-sauge-clair: #9FB0A3;    /* sapin equivalent on --c-nuit */
+  --c-gris-clair-nuit: #B9B5AC;
+  --c-erreur: #9B2C22;
+
+  /* R.4 Typography (fonts self-hosted in /fonts, latin + latin-ext) */
+  --font-voix: "Fraunces", Georgia, "Times New Roman", serif;
+  /* Fraunces axes: fully soft, rounded terminals; no "wonky" letterforms. Inherited, ignored by Lato. */
+  --font-voix-axes: "SOFT" 100, "WONK" 0;
+  --font-texte: "Lato", "Helvetica Neue", Arial, sans-serif;
+
+  /* clamp(mobile 360px -> desktop 1440px) */
+  --t-display: clamp(2.5rem, 1.833rem + 2.963vw, 4rem);
+  --t-h1: clamp(2rem, 1.667rem + 1.481vw, 3rem);
+  --t-h2-caps: clamp(0.9375rem, 0.833rem + 0.463vw, 1.25rem);
+  --t-h3: clamp(1.375rem, 1.25rem + 0.556vw, 1.75rem);
+  --t-numero: clamp(1.75rem, 1.5rem + 1.111vw, 2.5rem);
+  --t-prix: clamp(2.5rem, 2.167rem + 1.481vw, 3.5rem);
+  --t-lead: clamp(1.125rem, 1.083rem + 0.185vw, 1.25rem);
+  --t-body: clamp(1rem, 0.979rem + 0.093vw, 1.0625rem);
+  --t-small: clamp(0.875rem, 0.854rem + 0.093vw, 0.9375rem);
+  --t-label: clamp(0.75rem, 0.729rem + 0.093vw, 0.8125rem);
+  --t-menu: clamp(2.25rem, 1.667rem + 2.593vw, 4rem);
+
+  /* R.5 Spacing (base 4px) */
+  --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px;
+  --s-7: 48px; --s-8: 64px; --s-9: 96px; --s-10: 128px; --s-11: 160px;
+
+  /* R.7 Rules */
+  --f-section: 1px solid var(--c-filet);
+  --f-fort: 1px solid var(--c-gris);
+  --f-nuit: 1px solid rgba(251, 249, 241, .18);
+
+  /* R.6 Layout */
+  --max-page: 1360px;
+  --max-text: 65ch;
+  --max-form: 720px;
+  --marge: 20px;
+
+  /* R.10 Motion */
+  --d-lien: 200ms;
+  --d-image: 250ms;
+  --d-carte: 400ms;
+}
+
+@media (min-width: 768px) { :root { --marge: 40px; } }
+@media (min-width: 1440px) { :root { --marge: min(4vw, 80px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --d-lien: 0ms; --d-image: 0ms; --d-carte: 0ms; }
+}

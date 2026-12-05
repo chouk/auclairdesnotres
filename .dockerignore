@@ -1,0 +1,31 @@
+# Only the three application projects and the shared build files go to the build context.
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+**/.idea/
+**/*.user
+**/*.swp
+
+# Local data, never baked into the image (volumes in production)
+**/App_Data/
+**/wwwroot/uploads/
+**/*.db
+**/*.db-shm
+**/*.db-wal
+
+# Tests, e2e (node_modules: 200+ MB), scripts and docs are not needed to build the app
+ChoukStudio.Tests/
+e2e/
+scripts/
+**/*.md
+
+# Secrets and deployment files
+.env
+.env.*
+!.env.example
+docker-compose*.yml
+Dockerfile
+.dockerignore
+.git/
+.gitignore

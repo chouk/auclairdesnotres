@@ -1,0 +1,118 @@
+{
+ "/": {
+  "status": 200,
+  "v": []
+ },
+ "/seances": {
+  "status": 200,
+  "v": []
+ },
+ "/seances/famille": {
+  "status": 200,
+  "v": []
+ },
+ "/seances/couple": {
+  "status": 200,
+  "v": []
+ },
+ "/seances/portrait-artistique": {
+  "status": 200,
+  "v": []
+ },
+ "/seances/couple/une-soiree-au-canal-de-lachine": {
+  "status": 200,
+  "v": []
+ },
+ "/experience": {
+  "status": 200,
+  "v": []
+ },
+ "/tarifs": {
+  "status": 200,
+  "v": []
+ },
+ "/a-propos": {
+  "status": 200,
+  "v": []
+ },
+ "/faq": {
+  "status": 200,
+  "v": []
+ },
+ "/reserver": {
+  "status": 200,
+  "v": []
+ },
+ "/reserver/merci": {
+  "status": 200,
+  "v": []
+ },
+ "/confidentialite": {
+  "status": 200,
+  "v": []
+ },
+ "/mentions-legales": {
+  "status": 200,
+  "v": []
+ },
+ "/en": {
+  "status": 200,
+  "v": []
+ },
+ "/en/sessions": {
+  "status": 200,
+  "v": []
+ },
+ "/en/sessions/family": {
+  "status": 200,
+  "v": []
+ },
+ "/en/sessions/couple": {
+  "status": 200,
+  "v": []
+ },
+ "/en/sessions/family/sunday-morning-at-home": {
+  "status": 200,
+  "v": []
+ },
+ "/en/experience": {
+  "status": 200,
+  "v": []
+ },
+ "/en/pricing": {
+  "status": 200,
+  "v": []
+ },
+ "/en/about": {
+  "status": 200,
+  "v": []
+ },
+ "/en/faq": {
+  "status": 200,
+  "v": []
+ },
+ "/en/book": {
+  "status": 200,
+  "v": []
+ },
+ "/en/book/thank-you": {
+  "status": 200,
+  "v": []
+ },
+ "/en/privacy": {
+  "status": 200,
+  "v": []
+ },
+ "/en/legal-notice": {
+  "status": 200,
+  "v": []
+ },
+ "/page-inexistante": {
+  "status": 404,
+  "v": []
+ },
+ "/en/nope": {
+  "status": 404,
+  "v": []
+ }
+}

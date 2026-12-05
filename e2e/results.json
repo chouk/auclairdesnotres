@@ -1,0 +1,418 @@
+{
+  "config": {
+    "argv": [
+      "/opt/node22/bin/node",
+      "/home/claude/site-chouk-studio/src/e2e/node_modules/.bin/playwright",
+      "test",
+      "tests/qualite.spec.js"
+    ],
+    "configFile": "/home/claude/site-chouk-studio/src/e2e/playwright.config.js",
+    "rootDir": "/home/claude/site-chouk-studio/src/e2e/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/claude/site-chouk-studio/src/e2e/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/claude/site-chouk-studio/src/e2e/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "qualite.spec.js",
+      "file": "qualite.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "responsive 360px : aucun débordement horizontal + captures",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14616,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-29T17:09:08.882Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9b5a2eba0cfadc30d693-a2c69f450d93de1c1aad",
+          "file": "qualite.spec.js",
+          "line": 14,
+          "column": 3
+        },
+        {
+          "title": "responsive 768px : aucun débordement horizontal + captures",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13924,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-29T17:09:23.713Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9b5a2eba0cfadc30d693-99771d1525b98f7aad65",
+          "file": "qualite.spec.js",
+          "line": 14,
+          "column": 3
+        },
+        {
+          "title": "responsive 1024px : aucun débordement horizontal + captures",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14068,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-29T17:09:37.658Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9b5a2eba0cfadc30d693-454a1606632325ac2119",
+          "file": "qualite.spec.js",
+          "line": 14,
+          "column": 3
+        },
+        {
+          "title": "responsive 1440px : aucun débordement horizontal + captures",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14505,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-29T17:09:51.757Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9b5a2eba0cfadc30d693-e6e46d51baa03d166174",
+          "file": "qualite.spec.js",
+          "line": 14,
+          "column": 3
+        },
+        {
+          "title": "accessibilité axe-core WCAG 2.1 AA à 360px",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 7815,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 6\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"/: label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"/seances: label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"/seances/famille: label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"/en: label-content-name-mismatch\",\u001b[39m\n\u001b[31m+ ]\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 6\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"/: label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"/seances: label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"/seances/famille: label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"/en: label-content-name-mismatch\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n    at /home/claude/site-chouk-studio/src/e2e/tests/qualite.spec.js:50:21",
+                    "location": {
+                      "file": "/home/claude/site-chouk-studio/src/e2e/tests/qualite.spec.js",
+                      "column": 21,
+                      "line": 50
+                    },
+                    "snippet": "  48 |     fs.writeFileSync(`axe-${w}.json`, JSON.stringify(all, null, 1));\n  49 |     const serious = Object.entries(all).flatMap(([p, vs]) => vs.filter(v => ['serious', 'critical'].includes(v.impact)).map(v => `${p}: ${v.id}`));\n> 50 |     expect(serious).toEqual([]);\n     |                     ^\n  51 |   });\n  52 | }\n  53 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/claude/site-chouk-studio/src/e2e/tests/qualite.spec.js",
+                        "column": 21,
+                        "line": 50
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 6\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"/: label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"/seances: label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"/seances/famille: label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"/en: label-content-name-mismatch\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n  48 |     fs.writeFileSync(`axe-${w}.json`, JSON.stringify(all, null, 1));\n  49 |     const serious = Object.entries(all).flatMap(([p, vs]) => vs.filter(v => ['serious', 'critical'].includes(v.impact)).map(v => `${p}: ${v.id}`));\n> 50 |     expect(serious).toEqual([]);\n     |                     ^\n  51 |   });\n  52 | }\n  53 |\n    at /home/claude/site-chouk-studio/src/e2e/tests/qualite.spec.js:50:21"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-29T17:10:06.276Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/claude/site-chouk-studio/src/e2e/test-results/qualite-accessibilité-axe-core-WCAG-2-1-AA-à-360px/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/claude/site-chouk-studio/src/e2e/tests/qualite.spec.js",
+                    "column": 21,
+                    "line": 50
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "9b5a2eba0cfadc30d693-649f26616d4ffbbb1a69",
+          "file": "qualite.spec.js",
+          "line": 40,
+          "column": 3
+        },
+        {
+          "title": "accessibilité axe-core WCAG 2.1 AA à 1440px",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 8134,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 6\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"/: label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"/seances: label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"/seances/famille: label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"/en: label-content-name-mismatch\",\u001b[39m\n\u001b[31m+ ]\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 6\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"/: label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"/seances: label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"/seances/famille: label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"/en: label-content-name-mismatch\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n    at /home/claude/site-chouk-studio/src/e2e/tests/qualite.spec.js:50:21",
+                    "location": {
+                      "file": "/home/claude/site-chouk-studio/src/e2e/tests/qualite.spec.js",
+                      "column": 21,
+                      "line": 50
+                    },
+                    "snippet": "  48 |     fs.writeFileSync(`axe-${w}.json`, JSON.stringify(all, null, 1));\n  49 |     const serious = Object.entries(all).flatMap(([p, vs]) => vs.filter(v => ['serious', 'critical'].includes(v.impact)).map(v => `${p}: ${v.id}`));\n> 50 |     expect(serious).toEqual([]);\n     |                     ^\n  51 |   });\n  52 | }\n  53 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/claude/site-chouk-studio/src/e2e/tests/qualite.spec.js",
+                        "column": 21,
+                        "line": 50
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 6\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"/: label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"/seances: label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"/seances/famille: label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"/en: label-content-name-mismatch\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n  48 |     fs.writeFileSync(`axe-${w}.json`, JSON.stringify(all, null, 1));\n  49 |     const serious = Object.entries(all).flatMap(([p, vs]) => vs.filter(v => ['serious', 'critical'].includes(v.impact)).map(v => `${p}: ${v.id}`));\n> 50 |     expect(serious).toEqual([]);\n     |                     ^\n  51 |   });\n  52 | }\n  53 |\n    at /home/claude/site-chouk-studio/src/e2e/tests/qualite.spec.js:50:21"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-29T17:10:14.535Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/claude/site-chouk-studio/src/e2e/test-results/qualite-accessibilité-axe-core-WCAG-2-1-AA-à-1440px/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/claude/site-chouk-studio/src/e2e/tests/qualite.spec.js",
+                    "column": 21,
+                    "line": 50
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "9b5a2eba0cfadc30d693-9a45a01c85c322a65dad",
+          "file": "qualite.spec.js",
+          "line": 40,
+          "column": 3
+        },
+        {
+          "title": "accessibilité clavier : lien d’évitement puis focus visible",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 321,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-29T17:10:23.279Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9b5a2eba0cfadc30d693-5ba9540008704bcd73ad",
+          "file": "qualite.spec.js",
+          "line": 54,
+          "column": 1
+        },
+        {
+          "title": "accessibilité admin (connexion, liste) axe-core",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 573,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-29T17:10:23.783Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9b5a2eba0cfadc30d693-60ece3cb2405b57b90b0",
+          "file": "qualite.spec.js",
+          "line": 62,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-29T17:09:08.167Z",
+    "duration": 76278.539,
+    "expected": 6,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

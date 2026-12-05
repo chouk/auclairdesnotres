@@ -1,0 +1,25 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+TestResults/
+# Local runtime data (SQLite db, dev e-mails, originals, generated images)
+**/App_Data/
+**/wwwroot/uploads/
+.env
+appsettings.*.local.json
+# E2E tooling (npm dependencies and Playwright outputs)
+e2e/node_modules/
+e2e/test-results/
+e2e/playwright-report/
+# Local SQLite databases (any location)
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
+.fake
+# Python bytecode (dev scripts)
+__pycache__/
+*.pyc

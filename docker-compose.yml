@@ -1,0 +1,71 @@
+# Chouk Studio — production stack: app + PostgreSQL 16.
+#   cp .env.example .env   # then fill in the values (never commit .env)
+#   docker compose up -d --build
+#   docker compose run --rm -e CHOUK_ADMIN_PASSWORD='…' app create-admin vous@domaine.ca
+#
+# HTTPS is terminated by a reverse proxy on the host (Caddy, nginx, Traefik…) that forwards
+# to 127.0.0.1:8080 with X-Forwarded-For / X-Forwarded-Proto. Seen from the container, the
+# proxy's connections come from the gateway of the "backend" network (172.30.0.1, fixed
+# below), which is why it is the trusted proxy by default.
+name: chouk-studio
+
+services:
+  db:
+    image: ${POSTGRES_IMAGE:-postgres:16-alpine}
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: chouk
+      POSTGRES_USER: chouk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "chouk", "-d", "chouk"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    networks: [backend]
+    logging: &logging
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  app:
+    build:
+      context: .
+      args:
+        SDK_IMAGE: ${SDK_IMAGE:-mcr.microsoft.com/dotnet/sdk:10.0-noble}
+        RUNTIME_IMAGE: ${RUNTIME_IMAGE:-mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra}
+    image: ${APP_IMAGE:-chouk-studio:latest}
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    # Site, e-mail and business settings (see the table in livrables/06-optimisation.md).
+    env_file: .env
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Database__Provider: postgres
+      Database__MigrateOnStartup: "true"
+      # GSS Encryption Mode=Disable: no Kerberos on this network; otherwise Npgsql probes GSSAPI
+      # on every new connection and the runtime logs "Cannot load library libgssapi_krb5.so.2".
+      ConnectionStrings__Main: "Host=db;Port=5432;Database=chouk;Username=chouk;Password=${POSTGRES_PASSWORD};GSS Encryption Mode=Disable"
+      ReverseProxy__KnownProxies: ${REVERSE_PROXY_KNOWN_PROXIES:-172.30.0.1}
+    ports:
+      # Local only: the reverse proxy is the single way in.
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    volumes:
+      - uploads:/app/wwwroot/uploads
+      - app-data:/app/App_Data
+    networks: [backend]
+    logging: *logging
+
+networks:
+  backend:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+          gateway: 172.30.0.1
+
+volumes:
+  db-data:   # PostgreSQL cluster
+  uploads:   # public image variants (back it up with the database)
+  app-data:  # private originals + Data Protection keys (admin sessions survive restarts)

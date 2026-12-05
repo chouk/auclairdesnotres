@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Persistence: Dapper + Npgsql (prod) / Microsoft.Data.Sqlite (dev), DbUp migrations. -->
+
+  <ItemGroup>
+    <Compile Include="Db.fs" />
+    <Compile Include="Migrations.fs" />
+    <Compile Include="Categories.fs" />
+    <Compile Include="Images.fs" />
+    <Compile Include="Stories.fs" />
+    <Compile Include="BookingRequests.fs" />
+    <Compile Include="Catalog.fs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Every migration exists in both dialects with the same file name. -->
+    <EmbeddedResource Include="Scripts\Postgres\*.sql" />
+    <EmbeddedResource Include="Scripts\Sqlite\*.sql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Dapper" Version="2.1.100" />
+    <PackageReference Include="Npgsql" Version="10.0.4" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+    <PackageReference Include="dbup-core" Version="6.1.1" />
+    <PackageReference Include="dbup-postgresql" Version="7.0.1" />
+    <PackageReference Include="dbup-sqlite" Version="6.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ChoukStudio.Domain\ChoukStudio.Domain.fsproj" />
+  </ItemGroup>
+
+</Project>
