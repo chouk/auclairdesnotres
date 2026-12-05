@@ -23,3 +23,6 @@ e2e/playwright-report/
 # Python bytecode (dev scripts)
 __pycache__/
 *.pyc
+
+# Azure deployment state (resource names + database password)
+scripts/.azure-state.json
