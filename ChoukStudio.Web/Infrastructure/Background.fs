@@ -57,6 +57,24 @@ type RetentionService(settings: AppSettings, db: ConnectionFactory, clock: ICloc
                 ()
         }
 
+/// Fills the focal points of images imported before migration 0003, once, shortly
+/// after startup (a few hundred ms per photo, one at a time through ImageService's gate).
+type FocalBackfillService(images: ImageService, logger: ILogger<FocalBackfillService>) =
+    inherit BackgroundService()
+
+    override _.ExecuteAsync(ct: CancellationToken) =
+        task {
+            try
+                do! Task.Delay(TimeSpan.FromSeconds 15.0, ct)
+                let! count = images.BackfillFocalPointsAsync((fun msg -> logger.LogDebug msg), ct)
+
+                if count > 0 then
+                    logger.LogInformation("Focal points computed for {Count} image(s).", count)
+            with
+            | :? OperationCanceledException -> ()
+            | ex -> logger.LogError(ex, "Focal points backfill failed")
+        }
+
 /// Admin password hashing (ASP.NET Core PasswordHasher, PBKDF2) and lockout rule.
 module AdminAuth =
     type AdminMarker() = class end

@@ -89,13 +89,20 @@ let private isCurrent (pm: PageMeta) (page: Routes.Page) =
     | Some current, p -> current = p
     | None, _ -> false
 
+/// Logo (direction "Mosaïque", 2026-12-11): the square cut into uneven cells, like the
+/// home mosaic, one copper cell for "the photo", then "Chouk" in Fraunces italic and
+/// "Studio" in spaced capitals. The words are live text in the site fonts (sharp at any
+/// size, nothing extra to load); the mark is inline SVG (presentation attributes only,
+/// allowed by the CSP).
+let logoMark =
+    rawText
+        """<svg class="logo__mark" viewBox="-1 -1 54 54" aria-hidden="true" focusable="false"><g fill="currentColor"><rect x="0" y="0" width="30" height="20"/><rect x="33" y="0" width="19" height="31"/><rect x="0" y="23" width="14" height="29"/><rect x="17" y="39" width="13" height="13"/><rect x="33" y="34" width="19" height="18"/></g><rect class="logo__cell" x="17" y="23" width="13" height="13"/></svg>"""
+
 let private logo (ctx: ViewCtx) =
-    a [ _class "site-header__logo"; _href (Routes.path ctx.Lang Routes.Home) ] [
-        tag "picture" [] [
-            voidTag "source" [ attr "media" "(min-width: 768px)"; attr "srcset" (Assets.url "/img/logo-horizontal-encre.svg"); attr "width" "242"; attr "height" "42" ]
-            voidTag "source" [ attr "media" "(min-width: 480px)"; attr "srcset" (Assets.url "/img/logo-compact-encre.svg"); attr "width" "186"; attr "height" "33" ]
-            img [ _src (Assets.url "/img/logo-monogram-encre.svg"); _alt (ctx.T.SiteName + " — " + ctx.T.NavHome); attr "width" "32"; attr "height" "32" ]
-        ]
+    a [ _class "site-header__logo logo"; _href (Routes.path ctx.Lang Routes.Home); attr "aria-label" (ctx.T.SiteName + " — " + ctx.T.NavHome) ] [
+        logoMark
+        span [ _class "logo__word"; attr "aria-hidden" "true" ] [ str "Chouk" ]
+        span [ _class "logo__studio"; attr "aria-hidden" "true" ] [ str "Studio" ]
     ]
 
 let private siteHeader (ctx: ViewCtx) (pm: PageMeta) =
@@ -179,7 +186,7 @@ let private siteFooter (ctx: ViewCtx) (pm: PageMeta) =
     ]
 
 let private scripts =
-    [ "/js/img-fade.js"; "/js/menu.js"; "/js/sticky-book.js"; "/js/reveal.js"; "/js/testimonials.js"; "/js/booking-form.js" ]
+    [ "/js/img-fade.js"; "/js/mosaic.js"; "/js/menu.js"; "/js/sticky-book.js"; "/js/reveal.js"; "/js/testimonials.js"; "/js/booking-form.js" ]
 
 let render (ctx: ViewCtx) (pm: PageMeta) (content: XmlNode list) =
     let t = ctx.T

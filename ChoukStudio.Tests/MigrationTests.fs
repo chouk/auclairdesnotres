@@ -24,7 +24,8 @@ let tests =
                 Expect.equal
                     first.AppliedScripts
                     [ "ChoukStudio.Data.Scripts.Sqlite.0001_initial_schema.sql"
-                      "ChoukStudio.Data.Scripts.Sqlite.0002_image_avif.sql" ]
+                      "ChoukStudio.Data.Scripts.Sqlite.0002_image_avif.sql"
+                      "ChoukStudio.Data.Scripts.Sqlite.0003_image_focal_points.sql" ]
                     "applied"
 
                 let second = Migrations.run settings

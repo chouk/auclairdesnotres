@@ -28,6 +28,7 @@ let private slotKeys =
       SiteSettings.aboutPortrait
       SiteSettings.menuPhoto
       SiteSettings.finalBanner ]
+    @ SiteSettings.processSteps
 
 /// Loads the site image slots (one settings query + one image query).
 let loadSiteImages (ctx: HttpContext) (lang: Lang) =

@@ -163,6 +163,248 @@ let buildAvifVariants (masterPath: string) (widths: int list) =
 
           yield w, encodeAvif resized ]
 
+/// Focal points for the home mosaic: where the eye goes in a photo (a face, an eye,
+/// a hand, a vase, a cat...). libvips has no face detector, so this is a classic
+/// saliency map computed on a ~200 px copy:
+///   - colour rarity: Lab distance of each (slightly blurred) pixel to the image mean
+///     (frequency-tuned saliency, Achanta et al. 2009);
+///   - fine detail: local luminance gradient energy (eyes, lashes, textures, edges);
+///   - skin tones (YCbCr box), so faces and hands win over busy backgrounds;
+///   - all of it weighted by focus (local sharpness), so a colourful bokeh never wins
+///     over the sharp subject.
+/// Peaks are then picked greedily with non-maximum suppression: one "primary" point at
+/// a coarse scale (where to centre a large crop), then up to 5 "detail" points at a fine
+/// scale (what to zoom on in a small square).
+module Saliency =
+    type FocalPoint =
+        { /// Centre, as a fraction of the width / height (0..1).
+          X: float
+          Y: float
+          /// Side of the salient window, as a fraction of the image's short side.
+          Size: float
+          /// Mean saliency of the window, relative to the strongest window (0..1).
+          Score: float }
+
+    /// Saliency map (one value per pixel, 0..1) from interleaved Lab (3 floats) and RGB (3 bytes).
+    let map (width: int) (height: int) (lab: float32[]) (rgb: byte[]) : float[] =
+        let n = width * height
+        let mutable mL, mA, mB = 0.0, 0.0, 0.0
+
+        for i in 0 .. n - 1 do
+            mL <- mL + float lab[3 * i]
+            mA <- mA + float lab[3 * i + 1]
+            mB <- mB + float lab[3 * i + 2]
+
+        mL <- mL / float n
+        mA <- mA / float n
+        mB <- mB / float n
+
+        let lum i = float lab[3 * i]
+
+        let colour = Array.zeroCreate<float> n
+        let detail = Array.zeroCreate<float> n
+        let skin = Array.zeroCreate<float> n
+
+        for y in 0 .. height - 1 do
+            for x in 0 .. width - 1 do
+                let i = y * width + x
+                // Colour rarity (a and b weigh double: luminance alone is mostly lighting).
+                let dl = float lab[3 * i] - mL
+                let da = float lab[3 * i + 1] - mA
+                let db = float lab[3 * i + 2] - mB
+                colour[i] <- sqrt (dl * dl + 2.0 * da * da + 2.0 * db * db)
+                // Central-difference gradient of L*.
+                let xl, xr = max 0 (x - 1), min (width - 1) (x + 1)
+                let yu, yd = max 0 (y - 1), min (height - 1) (y + 1)
+                let gx = lum (y * width + xr) - lum (y * width + xl)
+                let gy = lum (yd * width + x) - lum (yu * width + x)
+                detail[i] <- sqrt (gx * gx + gy * gy)
+                // Skin: classic YCbCr box, ignoring very dark and blown-out pixels.
+                let r, g, b = float rgb[3 * i], float rgb[3 * i + 1], float rgb[3 * i + 2]
+                let yy = 0.299 * r + 0.587 * g + 0.114 * b
+                let cb = 128.0 - 0.168736 * r - 0.331264 * g + 0.5 * b
+                let cr = 128.0 + 0.5 * r - 0.418688 * g - 0.081312 * b
+
+                skin[i] <-
+                    if yy > 40.0 && yy < 240.0 && cb >= 77.0 && cb <= 127.0 && cr >= 133.0 && cr <= 173.0 then
+                        1.0
+                    else
+                        0.0
+
+        // Robust normalisation (98th percentile), so one hot pixel does not flatten the rest.
+        let normalize (values: float[]) =
+            let sorted = Array.sort values
+            let p98 = sorted[min (n - 1) (int (0.98 * float n))]
+            let scale = if p98 > 1e-6 then p98 else 1.0
+            values |> Array.map (fun v -> min 1.0 (v / scale))
+
+        let colour = normalize colour
+        let detail = normalize detail
+        // A black-and-white photo has no colour rarity and no skin: detail and luminance carry it.
+        let isGrey = abs mA < 2.0 && abs mB < 2.0
+
+        let saliency =
+            Array.init n (fun i ->
+                if isGrey then
+                    0.4 * colour[i] + 0.6 * detail[i]
+                else
+                    0.4 * colour[i] + 0.35 * detail[i] + 0.35 * skin[i] * (0.4 + detail[i]))
+
+        // Focus: the photographer's subject is the sharp part. Local Laplacian energy of the
+        // unblurred luminance, averaged over a small neighbourhood; out-of-focus areas (bokeh,
+        // soft backgrounds, however colourful) keep only a fraction of their saliency.
+        let luma i =
+            0.299 * float rgb[3 * i] + 0.587 * float rgb[3 * i + 1] + 0.114 * float rgb[3 * i + 2]
+
+        let laplacian =
+            Array.init n (fun i ->
+                let x, y = i % width, i / width
+
+                if x = 0 || y = 0 || x = width - 1 || y = height - 1 then
+                    0.0
+                else
+                    abs (4.0 * luma i - luma (i - 1) - luma (i + 1) - luma (i - width) - luma (i + width)))
+
+        let radius = max 2 (min width height / 25)
+        let w1 = width + 1
+        let sat = Array.zeroCreate<float> (w1 * (height + 1))
+
+        for y in 1..height do
+            let mutable row = 0.0
+
+            for x in 1..width do
+                row <- row + laplacian[(y - 1) * width + (x - 1)]
+                sat[y * w1 + x] <- sat[(y - 1) * w1 + x] + row
+
+        let focus =
+            Array.init n (fun i ->
+                let x, y = i % width, i / width
+                let x0, x1 = max 0 (x - radius), min width (x + radius + 1)
+                let y0, y1 = max 0 (y - radius), min height (y + radius + 1)
+                let s = sat[y1 * w1 + x1] - sat[y0 * w1 + x1] - sat[y1 * w1 + x0] + sat[y0 * w1 + x0]
+                s / float ((x1 - x0) * (y1 - y0)))
+
+        let sortedFocus = Array.sort focus
+        let focusP98 = sortedFocus[min (n - 1) (int (0.98 * float n))]
+
+        if focusP98 < 1.0 then
+            // No texture anywhere (flat or synthetic image): nothing to tell sharp from soft.
+            saliency
+        else
+            Array.init n (fun i ->
+                let f = sqrt (min 1.0 (focus[i] / focusP98))
+                saliency[i] * (0.06 + 0.94 * f))
+
+    /// Greedy window peaks of a saliency map. window = side in pixels; returns
+    /// (centreX, centreY, mean) in pixels, strongest first, windows at least
+    /// `spacing` windows apart.
+    let peaks (width: int) (height: int) (sal: float[]) (window: int) (spacing: float) (count: int) =
+        let window = max 1 (min window (min width height))
+        // Summed-area table, one extra row and column of zeros.
+        let w1 = width + 1
+        let sat = Array.zeroCreate<float> (w1 * (height + 1))
+
+        for y in 1..height do
+            let mutable row = 0.0
+
+            for x in 1..width do
+                row <- row + sal[(y - 1) * width + (x - 1)]
+                sat[y * w1 + x] <- sat[(y - 1) * w1 + x] + row
+
+        let area = float (window * window)
+
+        let means =
+            [| for y in 0 .. height - window do
+                   for x in 0 .. width - window do
+                       let s =
+                           sat[(y + window) * w1 + x + window] - sat[y * w1 + x + window] - sat[(y + window) * w1 + x]
+                           + sat[y * w1 + x]
+
+                       float x + float window / 2.0, float y + float window / 2.0, s / area |]
+            |> Array.sortByDescending (fun (_, _, m) -> m)
+
+        let minDistance = spacing * float window
+        let picked = ResizeArray<float * float * float>()
+        let mutable i = 0
+
+        while picked.Count < count && i < means.Length do
+            let (cx, cy, _) as candidate = means[i]
+
+            if picked |> Seq.forall (fun (px, py, _) -> (px - cx) ** 2.0 + (py - cy) ** 2.0 >= minDistance * minDistance) then
+                picked.Add candidate
+
+            i <- i + 1
+
+        List.ofSeq picked
+
+    /// Primary point (coarse window, slight pull towards the centre) followed by up to
+    /// `details` fine points whose strength is at least 35 % of the strongest one.
+    let focalPoints (width: int) (height: int) (sal: float[]) (details: int) : FocalPoint list =
+        let short = float (min width height)
+
+        let point window (cx: float, cy: float, m: float) best =
+            { X = cx / float width
+              Y = cy / float height
+              Size = float window / short
+              Score = if best > 0.0 then min 1.0 (m / best) else 0.0 }
+
+        // Centre bias (photographers frame on purpose): strong for the primary point,
+        // gentle for details, so background bokeh in a corner rarely beats a face.
+        let centreBias strength =
+            Array.init sal.Length (fun i ->
+                let x = (float (i % width) + 0.5) / float width - 0.5
+                let y = (float (i / width) + 0.5) / float height - 0.5
+                sal[i] * (1.0 - strength * (x * x + y * y)))
+
+        let coarse = max 2 (int (0.45 * short))
+        let fine = max 2 (int (0.16 * short))
+
+        let primary =
+            peaks width height (centreBias 0.6) coarse 1.0 1
+            |> List.map (fun ((_, _, m) as p) -> point coarse p m)
+
+        let fines = peaks width height (centreBias 1.2) fine 1.2 details
+
+        let detailPoints =
+            match fines with
+            | [] -> []
+            | (_, _, best) :: _ ->
+                fines
+                |> List.filter (fun (_, _, m) -> best > 1e-6 && m >= 0.35 * best)
+                |> List.map (fun p -> point fine p best)
+
+        match primary with
+        | [] -> []
+        | p :: _ -> { p with Score = 1.0 } :: detailPoints
+
+    /// "x,y,s,score;..." with 3 decimals (invariant culture), as stored in image.focal_points.
+    let serialize (points: FocalPoint list) =
+        points
+        |> List.map (fun p ->
+            String.Join(
+                ",",
+                [| p.X; p.Y; p.Size; p.Score |]
+                |> Array.map (fun v -> Math.Round(v, 3).ToString(Globalization.CultureInfo.InvariantCulture))
+            ))
+        |> String.concat ";"
+
+/// Focal points of a photo file (the private master), serialized for the database.
+/// Never throws: an unreadable image gives "" (the mosaic then centres it).
+let focalPoints (path: string) : string =
+    try
+        // 256 px: enough resolution for the sharp / out-of-focus difference to survive.
+        use small = Image.Thumbnail(path, 256, height = 256).CopyMemory()
+        use rgbImage = toSrgb small
+        use blurred = rgbImage.Gaussblur(1.0)
+        use lab = blurred.Colourspace(Enums.Interpretation.Lab).Cast(Enums.BandFormat.Float)
+        let w, h = rgbImage.Width, rgbImage.Height
+        let rgb = rgbImage.WriteToMemory<byte>()
+        let labFloats = lab.WriteToMemory<float32>()
+        let sal = Saliency.map w h labFloats rgb
+        Saliency.focalPoints w h sal 5 |> Saliency.serialize
+    with _ ->
+        ""
+
 /// Neutral demo placeholder: flat colour + the visible mention "Photo à venir",
 /// clearly identified, to be replaced by the photographer's real images.
 let placeholderJpeg (width: int) (height: int) (rgb: float[]) (label: string) =

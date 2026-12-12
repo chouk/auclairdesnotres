@@ -13,6 +13,9 @@
   --c-sauge-clair: #9FB0A3;    /* sapin equivalent on --c-nuit */
   --c-gris-clair-nuit: #B9B5AC;
   --c-erreur: #9B2C22;
+  --c-or: #C29A45;              /* gold thread, decoration only */
+  --c-or-clair: #F1DC9C;
+  --c-or-fonce: #8E6B22;
 
   /* R.4 Typography (fonts self-hosted in /fonts, latin + latin-ext) */
   --font-voix: "Fraunces", Georgia, "Times New Roman", serif;

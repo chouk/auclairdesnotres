@@ -25,6 +25,42 @@ module HomeController =
                 let! featuredCards = storyCards ctx lang featured
                 let! latest = Stories.listLatest (db ctx) ct 3
                 let! latestCards = storyCards ctx lang latest
+
+                // Fallback photos for the "How it works" cards: non-cover photos of the
+                // latest sessions, one per session in turn so the four cards vary.
+                let! perStory =
+                    task {
+                        let mutable acc = []
+
+                        for s in latest do
+                            let! rows = Images.forStory (db ctx) ct s.Id
+                            let photos = rows |> List.filter (fun r -> Some r.Id <> s.CoverImageId)
+                            acc <- acc @ [ photos ]
+
+                        return acc
+                    }
+
+                let sessionPhotos =
+                    let maxLen = perStory |> List.map List.length |> List.fold max 0
+                    [ for i in 0 .. maxLen - 1 do
+                          for photos in perStory do
+                              match List.tryItem i photos with
+                              | Some r -> Pic.ofRow lang r
+                              | None -> () ]
+                    |> List.truncate 4
+
+                // Opening mosaic pool: the hero site images first, then up to 80 photos of
+                // published sessions (mosaic.js shuffles them on every visit).
+                let! mosaicRows = Images.forHomeMosaic (db ctx) ct 80
+
+                let mosaic =
+                    [ yield! [ SiteSettings.heroLeft; SiteSettings.heroRight ] |> List.choose (fun k -> ViewCtx.siteImage k vctx)
+                      yield! mosaicRows |> List.map (Pic.ofRow lang) ]
+                    |> List.distinctBy (fun p -> p.Key)
+                    // The same photo uploaded twice has other keys but identical size and focal points.
+                    |> List.distinctBy (fun p ->
+                        if List.isEmpty p.Focal then p.Key else sprintf "%dx%d %A" p.Width p.Height p.Focal)
+
                 let! prices = Prices.listActive (db ctx) ct
                 let! testimonials = testimonialItems ctx lang None
 
@@ -41,6 +77,8 @@ module HomeController =
                 let model: HomeViews.HomeModel =
                     { Featured = featuredCards
                       Latest = latestCards
+                      SessionPhotos = sessionPhotos
+                      Mosaic = mosaic
                       Prices = prices
                       Testimonials = testimonials }
 

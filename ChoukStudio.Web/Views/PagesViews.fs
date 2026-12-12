@@ -53,7 +53,7 @@ let pricingPage (ctx: ViewCtx) (prices: PriceRow list) : XmlNode list =
     let lang = ctx.Lang
 
     [ section [ _class "section page-head" ] [
-          sectionTitle "h1" ctx.T.NavPricing (tr lang "Un prix de départ par type de séance" "One starting price per session type")
+          sectionTitle "h1" ctx.T.NavPricing (tr lang "Prix de départ" "Starting prices")
           p [ _class "t-lead" ] [ str (Content.pricingLead lang) ]
       ]
       section [ _class "section section--creme"; attr "aria-labelledby" "grille-tarifs" ] [

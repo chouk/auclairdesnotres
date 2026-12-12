@@ -62,6 +62,7 @@ let private configureServices (ctx: HostBuilderContext) (services: IServiceColle
     | Smtp -> services.AddSingleton<IEmailSender>(SmtpEmailSender settings.Email) |> ignore
 
     services.AddHostedService<RetentionService>() |> ignore
+    services.AddHostedService<FocalBackfillService>() |> ignore
 
     // Keys must survive restarts (admin cookie, antiforgery and booking time tokens).
     services
@@ -344,6 +345,19 @@ let main args =
             task {
                 let! converted, skipped = svc.BackfillAvifAsync((printfn "%s"), CancellationToken.None)
                 printfn "AVIF : %d image(s) complétée(s), %d ignorée(s) (original absent)." converted skipped
+            })
+    | [| "backfill-focal" |] ->
+        withImageService (fun _ svc ->
+            task {
+                let! computed = svc.BackfillFocalPointsAsync((printfn "%s"), CancellationToken.None)
+                printfn "Points d'intérêt : %d image(s) analysée(s)." computed
+            })
+    | [| "recompute-focal" |] ->
+        withImageService (fun db svc ->
+            task {
+                let! _ = Images.clearFocalPoints db CancellationToken.None
+                let! computed = svc.BackfillFocalPointsAsync((printfn "%s"), CancellationToken.None)
+                printfn "Points d'intérêt recalculés : %d image(s)." computed
             })
     | [| "healthcheck" |] -> healthcheck ()
     | _ ->

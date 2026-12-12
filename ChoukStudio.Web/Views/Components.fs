@@ -101,6 +101,11 @@ let picture (ctx: ViewCtx) (pic: Pic option) (o: PicOptions) =
                   attr "height" (string p.Height)
                   _alt alt
                   attr "data-bg" p.Dominant ]
+                // Primary focal point: img-fade.js centres the "cover" crop on it.
+                @ (match p.Focal with
+                   | (x, y, _, _) :: _ ->
+                       [ attr "data-focal" (String.Format(Globalization.CultureInfo.InvariantCulture, "{0:0.###},{1:0.###}", x, y)) ]
+                   | [] -> [])
                 @ loading
             )
         ]
@@ -164,47 +169,24 @@ let hiddenHeading (id: string) (text: string) =
 let storiesHeading (ctx: ViewCtx) =
     hiddenHeading "histoires-titre" (tr ctx.Lang "Histoires de séances" "Session stories")
 
-/// 9. Process 001-004.
+/// 9. Process 001-004: photo cards, one short sentence each.
 let processSteps lang =
-    [ "001.",
-      tr lang "Votre demande" "Your request",
-      tr
-          lang
-          "Vous remplissez le formulaire : type de séance, période souhaitée, ce qui compte pour vous. Rien n’est réservé à cette étape."
-          "You fill in the form: session type, preferred period, what matters to you. Nothing is booked at this stage.",
-      true
-      "002.",
-      tr lang "On en parle" "We talk it through",
-      tr
-          lang
-          "Un court appel ou quelques courriels pour choisir le lieu, l’heure de la belle lumière et les tenues. La date est confirmée par écrit."
-          "A short call or a few e-mails to pick the place, the time of the best light and what to wear. The date is confirmed in writing.",
-      false
-      "003.",
-      tr lang "La séance" "The session",
-      tr
-          lang
-          "Une à deux heures, à votre rythme. Je vous guide sans imposer de poses : on marche, on joue, on se parle. Les enfants ont le droit de bouger."
-          "One to two hours, at your pace. I guide you without stiff poses: we walk, play and talk. Children are allowed to move.",
-      false
-      "004.",
-      tr lang "Votre galerie en ligne" "Your online gallery",
-      tr
-          lang
-          "Vos images retouchées arrivent dans une galerie privée en ligne, hors de ce site, prêtes à télécharger, à imprimer et à partager."
-          "Your edited images arrive in a private online gallery, outside this site, ready to download, print and share.",
-      false ]
+    [ "001.", tr lang "Votre demande" "Your request", tr lang "Trois minutes en ligne, réponse sous 48 h." "Three minutes online, reply within 48 h."
+      "002.", tr lang "On en parle" "We talk it through", tr lang "Le lieu, l’heure, les tenues." "The place, the time, the outfits."
+      "003.", tr lang "La séance" "The session", tr lang "Une à deux heures, sans poses figées." "One to two hours, no stiff poses."
+      "004.", tr lang "Votre galerie" "Your gallery", tr lang "Vos photos retouchées, prêtes à imprimer." "Your edited photos, ready to print." ]
 
-let processBlock (ctx: ViewCtx) =
+/// `photos`: one optional photo per step, in order (missing ones show the neutral placeholder).
+let processBlock (ctx: ViewCtx) (photos: Pic option list) =
     ol [ _class "process" ] [
-        for (num, title, body, first) in processSteps ctx.Lang do
+        for i, (num, title, body) in List.indexed (processSteps ctx.Lang) do
             li [ _class "process__step" ] [
-                span [ _class (if num = "004." then "dot dot--full" else "dot"); aria "hidden" "true" ] []
+                div [ _class "process__frame" ] [
+                    picture ctx (List.tryItem i photos |> Option.flatten) (picOptions "(min-width: 1024px) 25vw, (min-width: 768px) 24vw, 78vw" "r-4-5")
+                ]
                 p [ _class "process__num" ] [ str num ]
                 h3 [ _class "process__title" ] [ str title ]
                 p [ _class "process__body" ] [ str body ]
-                if first then
-                    p [ _class "process__note" ] [ str ctx.T.ResponseDelay ]
             ]
     ]
 
@@ -240,8 +222,8 @@ let pricingNote (ctx: ViewCtx) =
         str (
             tr
                 ctx.Lang
-                "Prix avant taxes applicables. Déplacements inclus dans le Grand Montréal ; au-delà, des frais calculés selon la distance sont annoncés avant toute confirmation."
-                "Prices before applicable taxes. Travel included within Greater Montréal; beyond that, a distance-based fee is quoted before anything is confirmed."
+                "Avant taxes. Déplacements inclus dans le Grand Montréal."
+                "Before taxes. Travel included within Greater Montréal."
         )
     ]
 

@@ -71,6 +71,9 @@ type ImageService(settings: AppSettings, store: IImageStore, db: ConnectionFacto
                                   IsBlackWhite = processed.IsBlackWhite
                                   HasAvif = true }
 
+                        // Where the eye goes (home mosaic crops and detail squares).
+                        let! _ = Images.setFocalPoints db ct id (ImageProcessing.focalPoints master)
+
                         logger.LogInformation(
                             "Image {Id} imported ({Width}x{Height}, {Count} variants)",
                             id,
@@ -132,6 +135,30 @@ type ImageService(settings: AppSettings, store: IImageStore, db: ConnectionFacto
                     log (sprintf "Original introuvable, image %d ignorée (%s)" row.Id master)
 
             return converted, skipped
+        }
+
+    /// Computes the focal points of images imported before migration 0003, from their
+    /// private master (FocalBackfillService at startup; safe to run again). A missing
+    /// master stores "" so the row is not retried: the mosaic then centres that photo.
+    member _.BackfillFocalPointsAsync(log: string -> unit, ct: CancellationToken) =
+        task {
+            let! rows = Images.withoutFocalPoints db ct
+            let mutable computed = 0
+
+            for row in rows do
+                let guid = row.StorageKey.Substring(row.StorageKey.LastIndexOf('/') + 1)
+                let master = originalPath guid
+                do! gate.WaitAsync ct
+
+                try
+                    let points = if File.Exists master then ImageProcessing.focalPoints master else ""
+                    let! _ = Images.setFocalPoints db ct row.Id points
+                    computed <- computed + 1
+                    log (sprintf "Points d'intérêt : image %d -> %s" row.Id (if points = "" then "(aucun)" else points))
+                finally
+                    gate.Release() |> ignore
+
+            return computed
         }
 
     /// Public URL of one variant (used by the views through Components.picture).

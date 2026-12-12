@@ -11,32 +11,24 @@ open ChoukStudio.Web.I18n
 
 let homeKicker lang = tr lang "Photographe à Montréal" "Photographer in Montréal"
 
-let homeHeadline lang =
-    tr lang "Des séances sans poses figées, racontées en une série d’images." "Unposed sessions, told as a series of images."
+let homeHeadline lang = tr lang "Des images vraies, sans poses figées." "True images, no stiff poses."
 
 let homeIntro lang =
-    [ tr
-          lang
-          "Je photographie les familles, les couples et les personnes qui veulent un portrait qui leur ressemble. Une séance dure d’une à deux heures, en fin de journée ou la fin de semaine, dans un parc, une ruelle ou chez vous."
-          "I photograph families, couples and people who want a portrait that looks like them. A session lasts one to two hours, in the late afternoon or on a weekend, in a park, a back alley or at your place."
-      tr
-          lang
-          "Vous ne recevez pas trois photos isolées, mais une série cohérente qui raconte ce moment-là, en couleur, avec quelques images en noir et blanc quand le moment s’y prête."
-          "You don’t get three isolated pictures but a coherent series that tells the story of that moment, in colour, with a few black and white images when the moment calls for it." ]
+    tr
+        lang
+        "Familles, couples et portraits, en fin de journée ou la fin de semaine."
+        "Families, couples and portraits, in the late afternoon or on weekends."
 
 let homeStoriesTitle lang = tr lang "Séances récentes" "Recent sessions"
-let homeStoriesSubtitle lang = tr lang "Chaque séance porte un numéro" "Every session has a number"
+let homeStoriesSubtitle lang = tr lang "Une séance, une histoire" "One session, one story"
 let homeProcessTitle lang = tr lang "Comment ça se passe" "How it works"
-let homeProcessSubtitle lang = tr lang "Quatre étapes, de la demande à la galerie" "Four steps, from request to gallery"
+let homeProcessSubtitle lang = tr lang "Quatre étapes simples" "Four simple steps"
 let homePricingTitle lang = tr lang "Tarifs" "Pricing"
-let homePricingSubtitle lang = tr lang "Un prix de départ par type de séance" "One starting price per session type"
+let homePricingSubtitle lang = tr lang "Prix de départ" "Starting prices"
 let finalQuestion lang = tr lang "Une séance vous tente ?" "Thinking about a session?"
 
 let homeEmptyStories lang =
-    tr
-        lang
-        "Les premières séances seront publiées ici très bientôt. En attendant, le déroulement et les tarifs sont détaillés plus bas."
-        "The first sessions will be published here very soon. In the meantime, the process and pricing are detailed below."
+    tr lang "Les premières séances arrivent bientôt." "The first sessions are coming soon."
 
 // ---------------------------------------------------------------- Categories
 
@@ -51,12 +43,12 @@ let category lang c =
         { Lead =
             tr
                 lang
-                "Une séance famille ressemble à une fin d’après-midi ordinaire, en un peu plus attentive : on se promène, on se chamaille, on se colle. Je photographie ce qui se passe entre vous plutôt qu’une rangée de sourires."
-                "A family session feels like an ordinary late afternoon, just a little more attentive: we walk, tease each other, cuddle. I photograph what happens between you rather than a row of smiles."
+                "Ce qui se passe entre vous, plutôt qu’une rangée de sourires."
+                "What happens between you, rather than a row of smiles."
           Bullets =
-            [ tr lang "Pour les familles avec bébé, jeunes enfants ou ados, et les grands-parents qui veulent être de la photo." "For families with a baby, young children or teens, and grandparents who want to be in the picture."
-              tr lang "Au parc, au bord de l’eau ou à la maison, selon l’âge des enfants et la saison." "In a park, by the water or at home, depending on the children’s age and the season."
-              tr lang "Une série d’une quarantaine d’images retouchées, en couleur avec quelques noir et blanc." "A series of around forty edited images, in colour with a few in black and white." ]
+            [ tr lang "Bébés, enfants, ados et grands-parents." "Babies, kids, teens and grandparents."
+              tr lang "Au parc, au bord de l’eau ou à la maison." "In a park, by the water or at home."
+              tr lang "Une quarantaine d’images retouchées." "Around forty edited images." ]
           MetaDescription =
             tr
                 lang
@@ -66,12 +58,12 @@ let category lang c =
         { Lead =
             tr
                 lang
-                "Pour un anniversaire, des fiançailles ou simplement parce que vous n’avez aucune photo de vous deux qui vous plaît. On choisit ensemble un lieu qui vous ressemble, et je vous donne des choses à faire plutôt que des poses à tenir."
-                "For an anniversary, an engagement, or simply because you don’t have a single photo of the two of you that you like. We pick a place that suits you together, and I give you things to do rather than poses to hold."
+                "Anniversaire, fiançailles, ou juste une belle photo de vous deux."
+                "An anniversary, an engagement, or just a good photo of the two of you."
           Bullets =
-            [ tr lang "Pour les couples qui se disent mal à l’aise devant l’objectif : c’est la majorité, et ça passe vite." "For couples who say they feel awkward in front of a camera: most do, and it passes quickly."
-              tr lang "Une ruelle du Plateau, le canal de Lachine, le mont Royal ou votre appartement." "A Plateau back alley, the Lachine Canal, Mount Royal or your apartment."
-              tr lang "Des conseils de tenue et de lieu envoyés avant la séance." "Advice on outfits and location sent before the session." ]
+            [ tr lang "Mal à l’aise devant l’objectif ? Ça passe vite." "Awkward in front of a camera? It passes quickly."
+              tr lang "Le Plateau, le canal de Lachine, le mont Royal ou chez vous." "The Plateau, the Lachine Canal, Mount Royal or your place."
+              tr lang "Conseils de tenue et de lieu inclus." "Outfit and location advice included." ]
           MetaDescription =
             tr
                 lang
@@ -81,12 +73,12 @@ let category lang c =
         { Lead =
             tr
                 lang
-                "Un portrait pour vous : un projet personnel, une image pour votre pratique artistique ou un cadeau à vous-même. On prépare la séance ensemble, références, lumière et lieu, pour que l’image ait une intention."
-                "A portrait for you: a personal project, an image for your artistic practice or a gift to yourself. We prepare the session together, references, light and location, so the image has an intention."
+                "Un portrait qui a du caractère, préparé ensemble."
+                "A portrait with character, prepared together."
           Bullets =
-            [ tr lang "Pour les artistes, les créatrices et créateurs, et toute personne qui veut un portrait qui a du caractère." "For artists, makers and anyone who wants a portrait with character."
-              tr lang "Lumière naturelle ou éclairage d’ambiance, hérité de mes années à photographier des concerts." "Natural light or moody lighting, inherited from my years photographing concerts."
-              tr lang "Un échange avant la séance pour définir l’intention et préparer les références." "A conversation before the session to define the intention and gather references." ]
+            [ tr lang "Pour les artistes, créatrices et créateurs." "For artists and makers."
+              tr lang "Lumière naturelle ou d’ambiance." "Natural or moody light."
+              tr lang "Références et intention définies avant la séance." "References and intention set before the session." ]
           MetaDescription =
             tr
                 lang
@@ -96,54 +88,36 @@ let category lang c =
 let sessionsIntro lang =
     tr
         lang
-        "Chaque séance est présentée comme une histoire : un lieu, quelques lignes et la série d’images telle que les clients l’ont reçue. Les numéros suivent l’ordre de publication."
-        "Each session is presented as a story: a place, a few lines and the series of images as the clients received it. Numbers follow the order of publication."
+        "Chaque séance, racontée en images."
+        "Every session, told in pictures."
 
 let sessionsEmpty lang =
-    tr
-        lang
-        "Aucune séance n’est encore publiée dans cette catégorie. Les premières arrivent bientôt ; vous pouvez déjà faire une demande."
-        "No session has been published in this category yet. The first ones are coming soon; you can already send a request."
+    tr lang "Les premières séances arrivent bientôt." "The first sessions are coming soon."
 
 // ---------------------------------------------------------------- Experience
 
 let experienceLead lang =
     tr
         lang
-        "Une séance se prépare un peu, mais jamais au point de devenir une corvée. Voici ce qui se passe entre votre demande et le moment où vous ouvrez votre galerie."
-        "A session needs a little preparation, never so much that it becomes a chore. Here is what happens between your request and the moment you open your gallery."
+        "De votre demande à votre galerie, en cinq étapes."
+        "From your request to your gallery, in five steps."
 
 let experienceSteps lang =
     [ "001.",
       tr lang "La demande" "The request",
-      [ tr
-            lang
-            "Le formulaire prend trois minutes : type de séance, période souhaitée, nombre de personnes et ce qui compte pour vous. Je réponds sous 48 h, en général le soir, en français ou en anglais."
-            "The form takes three minutes: session type, preferred period, number of people and what matters to you. I reply within 48 hours, usually in the evening, in French or English." ]
+      [ tr lang "Un formulaire de trois minutes. Je réponds sous 48 h." "A three-minute form. I reply within 48 hours." ]
       "002.",
       tr lang "L’échange" "The conversation",
-      [ tr
-            lang
-            "Par courriel ou au téléphone, on choisit la date, le lieu et l’heure. Je privilégie la fin de journée, quand la lumière est douce. La date est réservée une fois confirmée par écrit."
-            "By e-mail or phone, we choose the date, place and time. I favour the end of the day, when the light is soft. The date is held once confirmed in writing." ]
+      [ tr lang "On choisit la date, le lieu et l’heure de la belle lumière." "We pick the date, the place and the time of the best light." ]
       "003.",
       tr lang "La préparation" "Getting ready",
-      [ tr
-            lang
-            "Je vous envoie quelques conseils simples : des tenues dans des tons qui s’accordent sans être identiques, éviter les gros logos, prévoir une collation pour les enfants. Pour un portrait artistique, on rassemble aussi des images de référence."
-            "I send you a few simple tips: outfits in tones that go together without matching, no big logos, a snack for the kids. For an artistic portrait, we also gather reference images." ]
+      [ tr lang "Quelques conseils simples pour les tenues." "A few simple tips on outfits." ]
       "004.",
       tr lang "La séance" "The session",
-      [ tr
-            lang
-            "Une à deux heures selon la formule. Je vous donne des choses à faire, marcher, vous raconter une histoire, faire la course, plutôt que des poses à tenir. Si un enfant boude, on fait une pause : ça fait partie de la séance."
-            "One to two hours depending on the package. I give you things to do, walking, telling each other a story, racing, rather than poses to hold. If a child sulks, we take a break: it’s part of the session." ]
+      [ tr lang "Une à deux heures. On bouge, on joue, on se parle." "One to two hours. We move, play and talk." ]
       "005.",
       tr lang "La livraison" "Delivery",
-      [ tr
-            lang
-            "Je trie et retouche chaque image à la main. Vous recevez un lien vers une galerie privée en ligne, hébergée par un service spécialisé et non sur ce site, d’où vous téléchargez vos photos en haute résolution."
-            "I sort and edit every image by hand. You receive a link to a private online gallery, hosted by a specialized service rather than on this site, where you download your photos in high resolution." ] ]
+      [ tr lang "Vos photos retouchées dans une galerie privée en ligne." "Your edited photos in a private online gallery." ] ]
 
 let experienceReceiveTitle lang = tr lang "Ce que vous recevez" "What you receive"
 
@@ -158,8 +132,8 @@ let experienceReceive lang =
 let pricingLead lang =
     tr
         lang
-        "Un prix de départ par type de séance, pour savoir tout de suite à quoi vous attendre. Le prix final dépend de la durée, du nombre de personnes et du lieu ; il est toujours confirmé par écrit avant la séance."
-        "One starting price per session type, so you know right away what to expect. The final price depends on length, number of people and location; it is always confirmed in writing before the session."
+        "Le prix final est confirmé par écrit avant la séance."
+        "The final price is confirmed in writing before the session."
 
 let pricingExtrasTitle lang = tr lang "Bon à savoir" "Good to know"
 
@@ -175,20 +149,16 @@ let aboutTitle lang = tr lang "Derrière l’objectif" "Behind the camera"
 let aboutParagraphs lang =
     [ tr
           lang
-          "Avant Chouk Studio, j’ai passé des années à photographier des concerts dans des salles sombres de Montréal. Une lumière qui change à chaque seconde, des gens qui ne posent pas, des moments qui ne reviennent pas. On apprend vite à observer, à anticiper et à se faire oublier."
-          "Before Chouk Studio, I spent years photographing concerts in dark Montréal venues. Light that changes every second, people who don’t pose, moments that never come back. You quickly learn to observe, to anticipate and to make yourself forgotten."
+          "J’ai appris la photo dans les salles de concert de Montréal : observer, anticiper, se faire oublier."
+          "I learned photography in Montréal concert venues: observe, anticipate, go unnoticed."
       tr
           lang
-          "C’est cette façon de travailler que j’apporte aux familles, aux couples et aux portraits. Je ne vous demanderai pas de sourire sur commande. Je vais plutôt vous mettre en mouvement, vous faire parler, et attendre le moment où vous oubliez l’appareil."
-          "That is the way of working I bring to families, couples and portraits. I won’t ask you to smile on command. Instead, I’ll get you moving, get you talking, and wait for the moment you forget the camera."
+          "Pas de sourire sur commande : on bouge, on parle, et j’attends le moment où vous oubliez l’appareil."
+          "No smiling on command: we move, we talk, and I wait for the moment you forget the camera."
       tr
           lang
-          "J’ai un emploi de jour, ce qui explique mes disponibilités : les soirs de semaine et les fins de semaine. C’est aussi ce qui me permet de prendre peu de séances et de consacrer à chacune le temps de tri et de retouche qu’elle mérite."
-          "I have a day job, which explains my availability: weekday evenings and weekends. It also lets me take on few sessions and give each one the sorting and editing time it deserves."
-      tr
-          lang
-          "Je travaille en français et en anglais, partout dans le Grand Montréal."
-          "I work in French and English, everywhere in Greater Montréal." ]
+          "Soirs et fins de semaine, en français ou en anglais, partout dans le Grand Montréal."
+          "Evenings and weekends, in French or English, all over Greater Montréal." ]
 
 let aboutValuesTitle lang = tr lang "Ce à quoi je tiens" "What I care about"
 

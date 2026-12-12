@@ -20,7 +20,10 @@ type ImageRow =
       IsBlackWhite: bool
       SortOrder: int
       /// AVIF files exist for every variant width (migration 0002).
-      HasAvif: bool }
+      HasAvif: bool
+      /// "x,y,s,score;..." normalized focal points, strongest first (migration 0003).
+      /// None = not computed yet, Some "" = computed, nothing salient found.
+      FocalPoints: string option }
 
 module ImageRow =
     let variants (row: ImageRow) =
@@ -60,7 +63,8 @@ module Images =
         """id, story_id AS StoryId, storage_key AS StorageKey, width, height,
            dominant_color AS DominantColor, blur_data_uri AS BlurDataUri,
            variant_widths AS VariantWidths, alt_fr AS AltFr, alt_en AS AltEn,
-           is_black_white AS IsBlackWhite, sort_order AS SortOrder, has_avif AS HasAvif"""
+           is_black_white AS IsBlackWhite, sort_order AS SortOrder, has_avif AS HasAvif,
+           focal_points AS FocalPoints"""
 
     let insert (db: ConnectionFactory) ct (image: NewImage) =
         Sql.scalar<int64>
@@ -121,6 +125,30 @@ module Images =
     /// Images imported before AVIF existed (backfill-avif command).
     let withoutAvif (db: ConnectionFactory) ct =
         Sql.query<ImageRow> db ct (sprintf "SELECT %s FROM image WHERE has_avif = @F ORDER BY id" columns) {| F = false |}
+
+    /// Photos of published stories, for the home mosaic (most recent sessions first).
+    let forHomeMosaic (db: ConnectionFactory) ct (limit: int) =
+        Sql.query<ImageRow>
+            db
+            ct
+            (sprintf
+                """SELECT %s FROM image
+                   WHERE story_id IN (SELECT id FROM story WHERE is_published = @P)
+                   ORDER BY id DESC LIMIT @N"""
+                columns)
+            {| P = true; N = limit |}
+
+    /// Images whose focal points were never computed (FocalBackfillService).
+    let withoutFocalPoints (db: ConnectionFactory) ct =
+        Sql.query<ImageRow> db ct (sprintf "SELECT %s FROM image WHERE focal_points IS NULL ORDER BY id" columns) null
+
+    /// Forgets every focal point, so the next backfill recomputes them all
+    /// (after a change to the saliency algorithm: CLI "recompute-focal").
+    let clearFocalPoints (db: ConnectionFactory) ct =
+        Sql.execute db ct "UPDATE image SET focal_points = NULL" null
+
+    let setFocalPoints (db: ConnectionFactory) ct (id: int64) (points: string) =
+        Sql.execute db ct "UPDATE image SET focal_points = @F WHERE id = @Id" {| Id = id; F = points |}
 
     let markAvif (db: ConnectionFactory) ct (id: int64) =
         Sql.execute db ct "UPDATE image SET has_avif = @T WHERE id = @Id" {| Id = id; T = true |}

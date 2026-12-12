@@ -552,6 +552,10 @@ let siteImageSlots =
       SiteSettings.aboutPortrait, "À propos : portrait du photographe (4:5)", ""
       SiteSettings.menuPhoto, "Menu plein écran : photo verticale (4:5)", "Décorative : aucun texte alternatif n’est lu."
       SiteSettings.finalBanner, "Bandeau final (21:9, recadré en 4:5 sur mobile)", "Un texte clair est posé dessus : préférer une zone calme." ]
+    @ [ for (n, step) in [ 1, "Votre demande"; 2, "On en parle"; 3, "La séance"; 4, "Votre galerie" ] ->
+            SiteSettings.processStep n,
+            sprintf "Accueil : « Comment ça se passe », carte %d — %s (4:5)" n step,
+            "Sans image, une photo d’une séance récente est utilisée." ]
 
 let siteImages (ac: AdminCtx) (current: Map<string, ImageRow>) =
     layout ac "Images du site" true [

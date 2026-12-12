@@ -242,6 +242,9 @@ module SiteSettings =
     let aboutPortrait = "image.about_portrait"
     let menuPhoto = "image.menu_photo"
     let finalBanner = "image.final_banner"
+    /// Home "How it works" cards, one photo per step (1 to 4).
+    let processStep (n: int) = sprintf "image.process_%d" n
+    let processSteps = [ for n in 1..4 -> processStep n ]
     let pricesProvisional = "prices_provisional"
     let demoStoryIds = "demo_story_ids"
 

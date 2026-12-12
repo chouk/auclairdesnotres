@@ -40,12 +40,28 @@ type Pic =
       Alt: string
       IsDemo: bool
       /// AVIF variants exist (images imported or backfilled since migration 0002).
-      HasAvif: bool }
+      HasAvif: bool
+      /// Focal points (x, y, size, score), primary first, as stored in image.focal_points.
+      Focal: (float * float * float * float) list }
 
 module Pic =
     /// Demo placeholders are generated with a "img/demo-" storage key (seed-demo command).
     let isDemoKey (key: string) =
         key.StartsWith("img/demo-", StringComparison.Ordinal)
+
+    /// "x,y,s,score;..." -> points; malformed entries are skipped.
+    let parseFocal (text: string) =
+        let num (v: string) =
+            match Double.TryParse(v, Globalization.NumberStyles.Float, Globalization.CultureInfo.InvariantCulture) with
+            | true, f when f >= 0.0 && f <= 1.0 -> Some f
+            | _ -> None
+
+        text.Split(';', StringSplitOptions.RemoveEmptyEntries)
+        |> Array.choose (fun entry ->
+            match entry.Split(',') |> Array.map num with
+            | [| Some x; Some y; Some s; Some score |] -> Some(x, y, s, score)
+            | _ -> None)
+        |> List.ofArray
 
     let ofRow (lang: Lang) (row: ImageRow) =
         { Key = row.StorageKey
@@ -58,7 +74,8 @@ module Pic =
             | Fr -> row.AltFr
             | En -> row.AltEn
           IsDemo = isDemoKey row.StorageKey
-          HasAvif = row.HasAvif }
+          HasAvif = row.HasAvif
+          Focal = parseFocal (defaultArg row.FocalPoints "") }
 
     let isLandscape (p: Pic) = p.Width > p.Height
 
