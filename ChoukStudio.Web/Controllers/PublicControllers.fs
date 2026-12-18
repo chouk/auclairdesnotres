@@ -66,7 +66,7 @@ module HomeController =
 
                 let pm =
                     { Layout.pageMeta
-                          (tr lang "Chouk Studio — photographe famille, couple et portrait à Montréal" "Chouk Studio — family, couple and portrait photographer in Montréal")
+                          (tr lang "Au Clair des Nôtres — photographe famille, couple et portrait à Montréal" "Au Clair des Nôtres — family, couple and portrait photographer in Montréal")
                           (tr
                               lang
                               "Photographe de famille, de couple et de portrait artistique à Montréal. Séances naturelles, sans poses figées, les soirs et fins de semaine. Tarifs affichés, réponse sous 48 h."
@@ -110,8 +110,8 @@ module SessionsController =
                         (tr lang "Séances photo : famille, couple, portrait" "Photo sessions: family, couple, portrait")
                         (tr
                             lang
-                            "Toutes les séances de Chouk Studio, présentées comme des histoires numérotées : familles, couples et portraits artistiques à Montréal."
-                            "All Chouk Studio sessions, presented as numbered stories: families, couples and artistic portraits in Montréal.")
+                            "Toutes les séances d’Au Clair des Nôtres, présentées comme des histoires numérotées : familles, couples et portraits artistiques à Montréal."
+                            "All Au Clair des Nôtres sessions, presented as numbered stories: families, couples and artistic portraits in Montréal.")
                         Routes.Sessions
 
                 return! render vctx pm (SessionsViews.index vctx cards) next ctx
@@ -227,7 +227,7 @@ module PagesController =
             lang
             Routes.Experience
             (tr lang "L’expérience : le déroulement d’une séance" "The experience: how a session works")
-            (tr lang "Demande, échange, préparation, séance et galerie en ligne : le déroulement d’une séance photo avec Chouk Studio à Montréal." "Request, conversation, preparation, session and online gallery: how a photo session with Chouk Studio in Montréal works.")
+            (tr lang "Demande, échange, préparation, séance et galerie en ligne : le déroulement d’une séance photo avec Au Clair des Nôtres à Montréal." "Request, conversation, preparation, session and online gallery: how a photo session with Au Clair des Nôtres in Montréal works.")
             PagesViews.experience
 
     let pricing (lang: Lang) : HttpHandler =
@@ -250,7 +250,7 @@ module PagesController =
         simple
             lang
             Routes.About
-            (tr lang "À propos de Chouk Studio" "About Chouk Studio")
+            (tr lang "À propos d’Au Clair des Nôtres" "About Au Clair des Nôtres")
             (tr lang "Un photographe montréalais venu de la photo de concerts, qui photographie familles, couples et portraits sans poses figées." "A Montréal photographer coming from concert photography, who photographs families, couples and portraits without stiff poses.")
             PagesViews.about
 
@@ -275,7 +275,7 @@ module PagesController =
             lang
             Routes.LegalNotice
             (tr lang "Mentions légales" "Legal notice")
-            (tr lang "Éditeur, hébergement et propriété intellectuelle du site Chouk Studio." "Publisher, hosting and intellectual property of the Chouk Studio website.")
+            (tr lang "Éditeur, hébergement et propriété intellectuelle du site Au Clair des Nôtres." "Publisher, hosting and intellectual property of the Au Clair des Nôtres website.")
             PagesViews.legal
 
 module SeoController =

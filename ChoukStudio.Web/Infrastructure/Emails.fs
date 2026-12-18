@@ -44,7 +44,7 @@ let private htmlTable rows =
 
 let private wrapHtml (lang: Lang) (inner: string) =
     sprintf
-        "<!DOCTYPE html><html lang=\"%s\"><body style=\"font-family:Arial,Helvetica,sans-serif;color:#1C1A18;background:#FBF9F1;line-height:1.6;padding:24px\">%s<p style=\"color:#5E5B56;font-size:14px;margin-top:32px\">Chouk Studio · Montréal</p></body></html>"
+        "<!DOCTYPE html><html lang=\"%s\"><body style=\"font-family:Arial,Helvetica,sans-serif;color:#1C1A18;background:#FBF9F1;line-height:1.6;padding:24px\">%s<p style=\"color:#5E5B56;font-size:14px;margin-top:32px\">Au Clair des Nôtres · Montréal</p></body></html>"
         (texts lang).HtmlLang
         inner
 
@@ -98,11 +98,11 @@ let clientAcknowledgement (baseUrl: string) (request: ValidBookingRequest) : Ema
             "Vos renseignements servent uniquement à répondre à votre demande et à organiser la séance. Politique de confidentialité :"
             "Your information is used only to answer your request and organize the session. Privacy policy:"
 
-    let closing = tr lang "À bientôt,\nChouk Studio" "Talk soon,\nChouk Studio"
+    let closing = tr lang "À bientôt,\nAu Clair des Nôtres" "Talk soon,\nAu Clair des Nôtres"
 
     { To = [ request.Email ]
       ReplyTo = None
-      Subject = tr lang "Votre demande de séance — Chouk Studio" "Your session request — Chouk Studio"
+      Subject = tr lang "Votre demande de séance — Au Clair des Nôtres" "Your session request — Au Clair des Nôtres"
       TextBody = sprintf "%s\n\n%s\n%s\n\n%s %s\n\n%s" intro recap (textTable lang rows) privacyNote privacy closing
       HtmlBody =
         Some(

@@ -215,8 +215,8 @@ let faq lang =
         Answer =
           [ tr
                 lang
-                "Oui, pour un usage personnel : impression, albums, réseaux sociaux. Une mention de Chouk Studio est appréciée, sans être obligatoire. Les droits d’auteur restent au photographe ; un usage commercial se discute à part."
-                "Yes, for personal use: prints, albums, social media. A credit to Chouk Studio is appreciated but not required. Copyright stays with the photographer; commercial use is discussed separately." ] }
+                "Oui, pour un usage personnel : impression, albums, réseaux sociaux. Une mention d’Au Clair des Nôtres est appréciée, sans être obligatoire. Les droits d’auteur restent au photographe ; un usage commercial se discute à part."
+                "Yes, for personal use: prints, albums, social media. A credit to Au Clair des Nôtres is appreciated but not required. Copyright stays with the photographer; commercial use is discussed separately." ] }
       { Id = "q-publication"
         Question = tr lang "Publiez-vous les photos de vos clients ?" "Do you publish your clients’ photos?"
         Answer =

@@ -271,7 +271,6 @@ let finalBanner (ctx: ViewCtx) (question: string) (ctaHref: string) (ctaLabel: s
         ]
         div [ _class "final-banner__veil" ] []
         div [ _class "final-banner__content" ] [
-            img [ _class "final-banner__mark"; _src "/img/logo-monogram-creme.svg"; _alt ""; attr "width" "48"; attr "height" "48" ]
             h2 [ _class "final-banner__question"; _id "bandeau-titre" ] [ str question ]
             ctaArrow "cta--light" ctaHref ctaLabel
         ]

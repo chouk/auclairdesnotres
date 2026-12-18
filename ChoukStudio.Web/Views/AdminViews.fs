@@ -44,7 +44,7 @@ let layout (ac: AdminCtx) (pageTitle: string) (authenticated: bool) (content: Xm
             meta [ _charset "utf-8" ]
             meta [ _name "viewport"; _content "width=device-width, initial-scale=1" ]
             meta [ _name "robots"; _content "noindex, nofollow" ]
-            title [] [ str (pageTitle + " | Admin Chouk Studio") ]
+            title [] [ str (pageTitle + " | Admin Au Clair des Nôtres") ]
             link [ _rel "icon"; _href "/img/favicon.svg"; _type "image/svg+xml" ]
             link [ _rel "stylesheet"; _href (Assets.url "/css/fonts.css") ]
             link [ _rel "stylesheet"; _href (Assets.url "/css/tokens.css") ]
@@ -54,8 +54,7 @@ let layout (ac: AdminCtx) (pageTitle: string) (authenticated: bool) (content: Xm
             a [ _class "skip-link"; _href "#contenu" ] [ str "Aller au contenu" ]
             header [ _class "admin-header" ] [
                 a [ _href "/admin"; _class "admin-header__brand" ] [
-                    img [ _src "/img/logo-monogram-encre.svg"; _alt ""; attr "width" "26"; attr "height" "26" ]
-                    span [] [ str "Chouk Studio · Admin" ]
+                    span [] [ str "Au Clair des Nôtres · Admin" ]
                 ]
                 if authenticated then
                     nav [ aria "label" "Administration" ] [
@@ -169,8 +168,8 @@ let requestDetail (ac: AdminCtx) (r: BookingRequestRow) =
 
     let mailSubject =
         match lang with
-        | Fr -> "Votre demande de séance — Chouk Studio"
-        | En -> "Your session request — Chouk Studio"
+        | Fr -> "Votre demande de séance — Au Clair des Nôtres"
+        | En -> "Your session request — Au Clair des Nôtres"
 
     let firstName = r.FullName.Split(' ').[0]
 

@@ -48,8 +48,39 @@ module Booking =
     let budgetCodes = [ "under_300"; "300_450"; "450_600"; "over_600"; "unknown" ]
     let sourceCodes = [ "google"; "instagram"; "facebook"; "word_of_mouth"; "other" ]
 
+    /// Practical e-mail check: a usual local part (letters, digits and . _ % + ' -), one @,
+    /// then dot-separated domain labels (letters, accents allowed, digits, inner hyphens)
+    /// ending in a 2+ letter extension. No quotes, commas, angle brackets or spaces, so a
+    /// single address only, never "a@b.com, other@c.com" or a display name.
     let private emailPattern =
-        Regex(@"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$", RegexOptions.Compiled ||| RegexOptions.CultureInvariant)
+        Regex(
+            @"^[\p{L}\p{N}](?:[\p{L}\p{N}._%+'-]{0,62}[\p{L}\p{N}_%+'-])?@(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?\.)+\p{L}{2,24}$",
+            RegexOptions.Compiled ||| RegexOptions.CultureInvariant
+        )
+
+    /// Phone as people type it: digits, spaces, + ( ) . - and an optional extension
+    /// ("poste 12", "ext. 12", "x12"); between 7 and 15 digits before the extension.
+    let private phonePattern =
+        Regex(
+            @"^\+?[\d\s().-]{7,25}(?:\s*(?:poste|ext\.?|x)\s*\d{1,6})?$",
+            RegexOptions.Compiled ||| RegexOptions.CultureInvariant ||| RegexOptions.IgnoreCase
+        )
+
+    let private phoneDigits (value: string) =
+        let main = Regex.Split(value, @"(?i)poste|ext|x").[0]
+        main |> Seq.filter Char.IsDigit |> Seq.length
+
+    /// Web links, in fields that are copied into the acknowledgement e-mail: without this,
+    /// the form could be used to send a link to any address in the site's name.
+    let private linkPattern =
+        Regex(@"https?:|www\.|://|\b[\w-]+\.(?:com|net|org|ru|cn|xyz|top|info|biz|io|ly|me|ca|fr)\b", RegexOptions.Compiled ||| RegexOptions.IgnoreCase)
+
+    /// Control characters (line breaks included) have no place in a one-line field.
+    let private hasControl (value: string) = value |> Seq.exists Char.IsControl
+
+    /// Same, but line breaks and tabs are allowed (message).
+    let private hasControlExceptLines (value: string) =
+        value |> Seq.exists (fun c -> Char.IsControl c && c <> '\n' && c <> '\r' && c <> '\t')
 
     let private clean (value: string) =
         if isNull value then "" else value.Trim()
@@ -95,19 +126,39 @@ module Booking =
             let v = clean value
             if v <> "" && not (List.contains v codes) then [ { Field = field; Key = "invalid_choice" } ] else []
 
+        let phone = clean form.Phone
+        let peopleCount = clean form.PeopleCount
+        let locationDetail = clean form.LocationDetail
+
+        // One-line text copied into the acknowledgement e-mail: no control characters, no links.
+        let plainLine field (value: string) =
+            if hasControl value then [ { Field = field; Key = "invalid_text" } ]
+            elif linkPattern.IsMatch value then [ { Field = field; Key = "no_links" } ]
+            else []
+
         let errors =
             [ if name = "" then { Field = "fullName"; Key = "required" }
+              elif not (name |> Seq.exists Char.IsLetter) then { Field = "fullName"; Key = "invalid_name" }
+              else yield! plainLine "fullName" name
               yield! tooLong "fullName" maxNameLength name
               if email = "" then { Field = "email"; Key = "required" }
-              elif email.Length > 254 || not (emailPattern.IsMatch email) then { Field = "email"; Key = "invalid_email" }
+              elif email.Length > 254 || not (emailPattern.IsMatch email) || email.Contains ".." then
+                  { Field = "email"; Key = "invalid_email" }
               if sessionType.IsNone then { Field = "sessionType"; Key = "required" }
               if period = "" then { Field = "preferredPeriod"; Key = "required" }
+              else yield! plainLine "preferredPeriod" period
               yield! tooLong "preferredPeriod" maxShortText period
               if message = "" then { Field = "message"; Key = "required" }
+              elif hasControlExceptLines message then { Field = "message"; Key = "invalid_text" }
               yield! tooLong "message" maxMessageLength message
-              yield! tooLong "phone" 40 (clean form.Phone)
-              yield! tooLong "locationDetail" maxShortText (clean form.LocationDetail)
-              yield! tooLong "peopleCount" maxShortText (clean form.PeopleCount)
+              if phone <> "" then
+                  let digits = phoneDigits phone
+                  if phone.Length > 40 then { Field = "phone"; Key = "too_long" }
+                  elif not (phonePattern.IsMatch phone) || digits < 7 || digits > 15 then { Field = "phone"; Key = "invalid_phone" }
+              yield! plainLine "locationDetail" locationDetail
+              yield! tooLong "locationDetail" maxShortText locationDetail
+              yield! plainLine "peopleCount" peopleCount
+              yield! tooLong "peopleCount" maxShortText peopleCount
               yield! notInList "budgetRange" budgetCodes form.BudgetRange
               yield! notInList "source" sourceCodes form.Source
               if not form.Consent then { Field = "consent"; Key = "consent_required" } ]

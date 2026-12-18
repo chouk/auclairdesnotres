@@ -184,7 +184,7 @@ let genericErrorPage =
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Erreur temporaire · Temporary error — Chouk Studio</title>
+<title>Erreur temporaire · Temporary error — Au Clair des Nôtres</title>
 <link rel="stylesheet" href="/css/site.css">
 </head>
 <body>

@@ -150,7 +150,7 @@ let privacy (ctx: ViewCtx) : XmlNode list =
               [ t lang (sprintf "Chouk Studio, Montréal (Québec). Responsable : %s. Pour toute question ou demande : %s." owner email) (sprintf "Chouk Studio, Montréal (Québec). Person in charge: %s. For any question or request: %s." owner email) ]
           legalSection
               (tr lang "Renseignements recueillis" "Information collected")
-              [ t lang "Par le formulaire de demande seulement : votre nom, votre courriel, votre téléphone (facultatif), le type de séance, le nombre de personnes (avec l’âge approximatif des enfants si vous l’indiquez), la période et le lieu souhaités, votre budget approximatif, la façon dont vous avez connu Chouk Studio et votre message. La langue de la page est enregistrée pour vous répondre dans la même langue." "Through the request form only: your name, e-mail, phone (optional), session type, number of people (with the approximate age of children if you provide it), preferred period and location, approximate budget, how you heard about Chouk Studio and your message. The page language is recorded so I can reply in the same language."
+              [ t lang "Par le formulaire de demande seulement : votre nom, votre courriel, votre téléphone (facultatif), le type de séance, le nombre de personnes (avec l’âge approximatif des enfants si vous l’indiquez), la période et le lieu souhaités, votre budget approximatif, la façon dont vous avez connu Au Clair des Nôtres et votre message. La langue de la page est enregistrée pour vous répondre dans la même langue." "Through the request form only: your name, e-mail, phone (optional), session type, number of people (with the approximate age of children if you provide it), preferred period and location, approximate budget, how you heard about Au Clair des Nôtres and your message. The page language is recorded so I can reply in the same language."
                 t lang "N’indiquez pas de renseignements sensibles (santé, par exemple) dans le message." "Please do not include sensitive information (health, for example) in your message." ]
           legalSection
               (tr lang "Pourquoi" "Why")
@@ -190,7 +190,7 @@ let legal (ctx: ViewCtx) : XmlNode list =
       section [ _class "section section--tight legal" ] [
           legalSection
               (tr lang "Éditeur du site" "Site publisher")
-              [ t (sprintf "Chouk Studio, photographie de famille, de couple et de portrait artistique, %s (%s), Canada. Responsable de la publication : %s. Contact : %s." b.City b.Region (orTodo lang b.OwnerName) (orTodo lang b.ContactEmail)) (sprintf "Chouk Studio, family, couple and artistic portrait photography, %s (%s), Canada. Publisher: %s. Contact: %s." b.City b.Region (orTodo lang b.OwnerName) (orTodo lang b.ContactEmail)) ]
+              [ t (sprintf "Au Clair des Nôtres, projet de photographie de famille, de couple et de portrait artistique de Chouk Studio, %s (%s), Canada. Responsable de la publication : %s. Contact : %s." b.City b.Region (orTodo lang b.OwnerName) (orTodo lang b.ContactEmail)) (sprintf "Au Clair des Nôtres, a family, couple and artistic portrait photography project by Chouk Studio, %s (%s), Canada. Publisher: %s. Contact: %s." b.City b.Region (orTodo lang b.OwnerName) (orTodo lang b.ContactEmail)) ]
           legalSection
               (tr lang "Hébergement" "Hosting")
               [ t (sprintf "Hébergeur : %s." (orTodo lang b.HostingProvider)) (sprintf "Host: %s." (orTodo lang b.HostingProvider)) ]

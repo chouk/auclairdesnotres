@@ -115,7 +115,7 @@ let load (config: IConfiguration) : AppSettings =
             match (orDefault config "Email:Mode" "File").ToLowerInvariant() with
             | "smtp" -> Smtp
             | _ -> FileDrop
-          From = orDefault config "Email:From" "Chouk Studio <bonjour@localhost>"
+          From = orDefault config "Email:From" "Au Clair des Nôtres <bonjour@localhost>"
           NotifyTo = orDefault config "Email:NotifyTo" "photographe@localhost"
           DropFolder = orDefault config "Email:DropFolder" "App_Data/mail"
           Smtp =

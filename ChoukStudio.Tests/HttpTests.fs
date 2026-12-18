@@ -571,9 +571,9 @@ let tests =
             let! (home: HttpResponseMessage * byte[]) = get "http://localhost" "/" "identity"
             let html = Text.Encoding.UTF8.GetString(snd home)
             let css = Regex.Match(html, @"/css/site\.css\?v=[0-9a-f]+").Value
-            let logo = Regex.Match(html, @"/img/logo-monogram-creme\.svg\?v=[0-9a-f]+").Value
+            let logo = Regex.Match(html, @"/js/menu\.js\?v=[0-9a-f]+").Value
             Expect.isNotEmpty css "fingerprinted CSS"
-            Expect.isNotEmpty logo "fingerprinted logo"
+            Expect.isNotEmpty logo "fingerprinted script"
             for baseUrl in [ "http://localhost"; "https://localhost" ] do
                 for url in [ "/"; css; logo ] do
                     let! (pair: HttpResponseMessage * byte[]) = get baseUrl url "gzip, br"

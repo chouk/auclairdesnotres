@@ -1,4 +1,4 @@
-/* Chouk Studio — components (02-style.md "Direction retenue", R.8). Mobile first:
+/* Au Clair des Nôtres (Chouk Studio) — components (02-style.md "Direction retenue", R.8). Mobile first:
    base = 360-767, then 768 (12 columns), 1024 (sticky column + cascade), 1440 (max 1360 px).
    Only tokens from tokens.css are used for colours, sizes and spacing. */
 
@@ -80,17 +80,9 @@ h1.duo__caps + .duo__italic, .duo h1 { color: var(--c-encre); }
 }
 .site-header__place { display: none; }
 .site-header__logo { display: inline-flex; align-items: center; min-height: 44px; }
-/* Logo "Mosaïque": mark + "Chouk" (Fraunces italic) + "STUDIO" (spaced capitals). */
-.logo { gap: 10px; color: var(--c-encre); text-decoration: none; }
-.logo__mark { flex: none; width: 26px; height: 26px; overflow: visible; }
-.logo__mark rect { transition: transform 500ms cubic-bezier(.2, .7, .2, 1); transform-box: fill-box; transform-origin: center; }
-.logo__cell { fill: #B8673F; }
-.logo__word { font-family: var(--font-voix); font-style: italic; font-weight: 350; font-size: 27px; line-height: 1;
-  font-variation-settings: "SOFT" 100, "WONK" 1; letter-spacing: -.01em; transform: translateY(-1px); }
-.logo__studio { display: none; margin-left: 2px; font-family: var(--font-texte); font-size: 9.5px; font-weight: 700; letter-spacing: .42em; text-transform: uppercase; }
-/* A wink on hover: the copper cell turns a quarter, like a shutter. */
-@media (hover: hover) { .logo:hover .logo__cell { transform: rotate(90deg) scale(.82); } }
-@media (prefers-reduced-motion: reduce) { .logo__mark rect { transition: none; } }
+/* Logo: horizontal mark, 455 × 54 viewBox; kit minimum is 160 px wide on screen. */
+.logo { color: var(--c-encre); text-decoration: none; }
+.logo__img { display: block; height: 20px; width: auto; }
 .site-header__actions { display: flex; align-items: center; gap: var(--s-4); }
 .site-header__book { display: none; }
 .lang-switch { display: flex; align-items: center; gap: var(--s-1); font-size: var(--t-label); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
@@ -106,14 +98,10 @@ h1.duo__caps + .duo__italic, .duo h1 { color: var(--c-encre); }
 .menu-toggle__bars { display: flex; flex-direction: column; gap: 6px; width: 24px; }
 .menu-toggle__bars span { display: block; height: 1.5px; background: var(--c-encre); }
 .menu-toggle:hover .menu-toggle__bars span { background: var(--c-sapin); }
-@media (min-width: 400px) { .logo__studio { display: inline; } }
 @media (min-width: 768px) {
   .site-header { display: grid; grid-template-columns: 1fr auto 1fr; min-height: 72px; }
   .site-header__place { display: flex; flex-direction: column; color: var(--c-gris); font-size: var(--t-label); font-weight: 700; line-height: 1.5; letter-spacing: .14em; text-transform: uppercase; }
-  .logo { gap: 12px; }
-  .logo__mark { width: 32px; height: 32px; }
-  .logo__word { font-size: 34px; }
-  .logo__studio { font-size: 10.5px; }
+  .logo__img { height: 30px; }
   .site-header__actions { justify-self: end; gap: var(--s-5); }
   .site-header__book { display: inline-flex; align-items: center; min-height: 44px; color: var(--c-sapin); font-size: var(--t-label); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; }
   .site-header__book:hover { color: var(--c-sapin-fonce); }
@@ -127,7 +115,7 @@ h1.duo__caps + .duo__italic, .duo h1 { color: var(--c-encre); }
 .menu__media { display: none; }
 .menu__main { display: flex; flex-direction: column; min-height: 100%; padding: var(--s-4) var(--marge) var(--s-7); }
 .menu__top { display: flex; align-items: center; justify-content: space-between; min-height: 56px; border-bottom: var(--f-nuit); }
-.menu__mark { height: 32px; width: auto; }
+.menu__name { font-family: var(--font-voix); font-style: italic; font-size: 22px; line-height: 1.1; }
 .menu__close { display: inline-flex; align-items: center; gap: var(--s-3); min-height: 44px; padding: 0 var(--s-2); background: none; border: 0; color: var(--c-creme); cursor: pointer;
   font-size: var(--t-label); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .menu__close:focus-visible, .menu a:focus-visible { outline-color: var(--c-creme); }
@@ -404,13 +392,12 @@ body.menu-open { overflow: hidden; }
 .final-banner__media .pic, .final-banner__media .ph { width: 100%; }
 .final-banner__veil { position: absolute; inset: 0; background: rgba(28, 26, 24, .45); }
 .final-banner__content { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-4); padding: var(--s-6) var(--marge); text-align: center; }
-.final-banner__mark { width: 48px; height: auto; opacity: .9; }
 .final-banner__question { font-family: var(--font-voix); font-style: italic; font-weight: 500; font-size: var(--t-h1); line-height: 1.1; max-width: 20ch; }
-/* No card: logo, question and link sit straight on the photo. A light veil plus soft
+/* No card: question and link sit straight on the photo. A light veil plus soft
    shadows keep the crème text readable without darkening the whole image. */
 .final-banner__veil { background: radial-gradient(ellipse 60% 55% at 50% 50%, rgb(28 26 24 / 38%), rgb(28 26 24 / 12%) 100%); }
 .final-banner__question { text-shadow: 0 2px 18px rgb(0 0 0 / 45%); }
-.final-banner__mark, .final-banner__content .cta { filter: drop-shadow(0 1px 8px rgb(0 0 0 / 40%)); }
+.final-banner__content .cta { filter: drop-shadow(0 1px 8px rgb(0 0 0 / 40%)); }
 
 /* ------------------------------------------------------------ 5. Sticky "Réserver" */
 .sticky-book { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: center; gap: var(--s-3); height: 48px;
@@ -435,7 +422,8 @@ body:not(.no-sticky) { padding-bottom: 48px; }
 .site-footer :focus-visible { outline-color: var(--c-creme); }
 .site-footer__zones { display: grid; gap: var(--s-6); max-width: var(--max-page); margin: 0 auto; }
 .site-footer__zone + .site-footer__zone { border-top: var(--f-nuit); padding-top: var(--s-6); }
-.site-footer__mark { width: 42px; height: auto; margin-bottom: var(--s-4); }
+.site-footer__name { margin-bottom: var(--s-4); font-family: var(--font-voix); font-style: italic; font-size: var(--t-h3); line-height: 1.2; }
+.site-footer__logo { display: block; width: 240px; max-width: 100%; height: auto; }
 .site-footer__phrase { font-family: var(--font-voix); font-style: italic; font-size: var(--t-h3); line-height: 1.25; max-width: 26ch; }
 .site-footer__small { margin-top: var(--s-3); color: var(--c-gris-clair-nuit); font-size: var(--t-small); }
 .site-footer__nav ul { columns: 2; column-gap: var(--s-6); list-style: none; padding: 0; }

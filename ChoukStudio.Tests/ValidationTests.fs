@@ -59,6 +59,32 @@ let tests =
             Expect.contains (errorsOf En { form with Email = String('a', 250) + "@x.ca" }) ("email", "invalid_email") "> 254"
         }
 
+        test "e-mail: one plain address only, no lists, names or odd characters" {
+            for ok in [ "o'neil@exemple.ca"; "jose.garcia@correo.es"; "chloé@exemple.ca"; "a_b-c@sous.domaine.exemple.com" ] do
+                Expect.isEmpty (errorsOf En { form with Email = ok }) ok
+            for bad in
+                [ "a@b.ca, c@d.ca"; "Nom <a@b.ca>"; "\"a\"@b.ca"; "a..b@c.ca"; ".a@b.ca"; "a.@b.ca"; "a@b.c"; "a@-b.ca"; "a@b.ca\nBcc: x@y.ca"; "a@b.123" ] do
+                Expect.contains (errorsOf En { form with Email = bad }) ("email", "invalid_email") bad
+        }
+
+        test "phone: as people type it, 7 to 15 digits, optional extension" {
+            for ok in [ "514 555-0123"; "(514) 555-0123"; "+1 514.555.0123"; "5145550123"; "+33 6 12 34 56 78"; "514 555-0123 poste 12"; "514-555-0123 ext. 4"; "514 555 0123 x12" ] do
+                Expect.isEmpty (errorsOf Fr { form with Phone = ok }) ok
+            for bad in [ "abc"; "123"; "555-0123-555-0123-5555"; "514 555 0123; DROP TABLE"; "<script>"; "+1 (514) 555-0123 appelle-moi" ] do
+                Expect.contains (errorsOf Fr { form with Phone = bad }) ("phone", "invalid_phone") bad
+        }
+
+        test "fields echoed in the acknowledgement e-mail refuse links and control characters" {
+            Expect.contains (errorsOf Fr { form with FullName = "Gagnez un prix sur http://spam.example" }) ("fullName", "no_links") "url in name"
+            Expect.contains (errorsOf Fr { form with FullName = "Visitez www.spam" }) ("fullName", "no_links") "www in name"
+            Expect.contains (errorsOf Fr { form with LocationDetail = "promo-gratuite.xyz" }) ("locationDetail", "no_links") "domain in location"
+            Expect.contains (errorsOf Fr { form with FullName = "Sofia\r\nBcc: x@y.ca" }) ("fullName", "invalid_text") "line break in name"
+            Expect.contains (errorsOf Fr { form with FullName = "12345" }) ("fullName", "invalid_name") "no letter"
+            Expect.isEmpty (errorsOf Fr { form with FullName = "Marie-Ève O’Brien"; LocationDetail = "Parc Jean-Drapeau, Montréal"; PeopleCount = "2 adultes, 1 enfant (3 ans)" }) "ordinary text"
+            // The message is never copied to the client: links and line breaks stay allowed there.
+            Expect.isEmpty (errorsOf Fr { form with Message = "Bonjour,\nvoici mon Instagram : https://instagram.com/sofia" }) "message with link"
+        }
+
         test "values are trimmed and empty optionals become None" {
             match Booking.validate En { form with FullName = "  Sofia  "; Phone = "  "; PreferredMoment = "weekend"; LocationType = "home" } with
             | Ok r ->

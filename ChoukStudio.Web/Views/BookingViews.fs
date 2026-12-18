@@ -161,7 +161,7 @@ let form (ctx: ViewCtx) (s: FormState) : XmlNode list =
               textField ctx s "locationDetail" "text" false Booking.maxShortText "off" (Some(tr lang "Un parc, un quartier, votre domicile…" "A park, a neighbourhood, your home…"))
               div [ _class "field-row" ] [
                   selectField ctx s "budgetRange" (tr lang "Budget approximatif" "Approximate budget") (budgetOptions lang)
-                  selectField ctx s "source" (tr lang "Comment avez-vous connu Chouk Studio ?" "How did you hear about Chouk Studio?") (sourceOptions lang)
+                  selectField ctx s "source" (tr lang "Comment avez-vous connu Au Clair des Nôtres ?" "How did you hear about Au Clair des Nôtres?") (sourceOptions lang)
               ]
 
               let messageInvalid = (errorFor s "message").IsSome

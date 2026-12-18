@@ -89,20 +89,11 @@ let private isCurrent (pm: PageMeta) (page: Routes.Page) =
     | Some current, p -> current = p
     | None, _ -> false
 
-/// Logo (direction "Mosaïque", 2026-12-11): the square cut into uneven cells, like the
-/// home mosaic, one copper cell for "the photo", then "Chouk" in Fraunces italic and
-/// "Studio" in spaced capitals. The words are live text in the site fonts (sharp at any
-/// size, nothing extra to load); the mark is inline SVG (presentation attributes only,
-/// allowed by the CSP).
-let logoMark =
-    rawText
-        """<svg class="logo__mark" viewBox="-1 -1 54 54" aria-hidden="true" focusable="false"><g fill="currentColor"><rect x="0" y="0" width="30" height="20"/><rect x="33" y="0" width="19" height="31"/><rect x="0" y="23" width="14" height="29"/><rect x="17" y="39" width="13" height="13"/><rect x="33" y="34" width="19" height="18"/></g><rect class="logo__cell" x="17" y="23" width="13" height="13"/></svg>"""
-
+/// Logo: the horizontal "Au Clair des Nôtres" mark (symbol + name, text as paths), ink version
+/// for the light header. Source kit: au-clair-des-notres-logo-final (piste A, Clair-obscur).
 let private logo (ctx: ViewCtx) =
     a [ _class "site-header__logo logo"; _href (Routes.path ctx.Lang Routes.Home); attr "aria-label" (ctx.T.SiteName + " — " + ctx.T.NavHome) ] [
-        logoMark
-        span [ _class "logo__word"; attr "aria-hidden" "true" ] [ str "Chouk" ]
-        span [ _class "logo__studio"; attr "aria-hidden" "true" ] [ str "Studio" ]
+        img [ _class "logo__img"; _src "/img/acdn-horizontal-encre.svg"; _alt ""; _width "455"; _height "54" ]
     ]
 
 let private siteHeader (ctx: ViewCtx) (pm: PageMeta) =
@@ -134,7 +125,7 @@ let private fullMenu (ctx: ViewCtx) (pm: PageMeta) =
         ]
         div [ _class "menu__main" ] [
             div [ _class "menu__top" ] [
-                img [ _class "menu__mark"; _src (Assets.url "/img/logo-monogram-creme.svg"); _alt ""; attr "width" "32"; attr "height" "32" ]
+                span [ _class "menu__name"; aria "hidden" "true" ] [ str t.SiteName ]
                 button [ _type "button"; _class "menu__close"; attr "data-menu-close" "" ] [
                     span [ _class "menu__close-icon"; aria "hidden" "true" ] []
                     span [ _class "menu__close-label" ] [ str t.Close ]
@@ -165,7 +156,7 @@ let private siteFooter (ctx: ViewCtx) (pm: PageMeta) =
     footer [ _class "site-footer" ] [
         div [ _class "site-footer__zones" ] [
             div [ _class "site-footer__zone" ] [
-                img [ _src (Assets.url "/img/logo-monogram-creme.svg"); _alt t.SiteName; attr "width" "42"; attr "height" "42"; _class "site-footer__mark" ]
+                p [ _class "site-footer__name" ] [ img [ _class "site-footer__logo"; _src "/img/acdn-horizontal-ivoire.svg"; _alt t.SiteName; _width "455"; _height "54"; attr "loading" "lazy" ] ]
                 p [ _class "site-footer__phrase" ] [ str t.FooterPhrase ]
                 p [ _class "site-footer__small" ] [ str (t.AreaServed + " · " + t.ResponseDelay) ]
             ]
@@ -179,7 +170,7 @@ let private siteFooter (ctx: ViewCtx) (pm: PageMeta) =
             ]
         ]
         div [ _class "site-footer__band" ] [
-            span [] [ str (sprintf "© %d %s" DateTime.UtcNow.Year t.SiteName) ]
+            span [] [ str (sprintf "© %d Chouk Studio" DateTime.UtcNow.Year) ]
             a [ _href (Routes.path ctx.Lang Routes.Privacy) ] [ str t.NavPrivacy ]
             a [ _href (Routes.path ctx.Lang Routes.LegalNotice) ] [ str t.NavLegal ]
         ]
@@ -192,7 +183,7 @@ let render (ctx: ViewCtx) (pm: PageMeta) (content: XmlNode list) =
     let t = ctx.T
     let baseUrl = ctx.Settings.SiteBaseUrl
     let canonical = baseUrl + (if ctx.Lang = Fr then pm.PathFr else pm.PathEn)
-    let fullTitle = if pm.Title = t.SiteName then pm.Title else pm.Title + " | " + t.SiteName
+    let fullTitle = if pm.Title.Contains t.SiteName then pm.Title else pm.Title + " | " + t.SiteName
     let ogImage = pm.OgImage |> Option.defaultValue (baseUrl + "/img/og-default.jpg")
 
     html [ _lang t.HtmlLang ] [

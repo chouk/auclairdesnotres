@@ -148,7 +148,7 @@ let localBusiness (vctx: ViewCtx) (prices: PriceRow list) =
             "@context", box "https://schema.org"
             "@type", box "LocalBusiness"
             "@id", box (s.SiteBaseUrl + "/#business")
-            "name", box "Chouk Studio"
+            "name", box "Au Clair des Nôtres"
             "description", box vctx.T.Tagline
             "url", box (s.SiteBaseUrl + Routes.path lang Routes.Home)
             "logo", box (s.SiteBaseUrl + "/img/icon-512.png")
